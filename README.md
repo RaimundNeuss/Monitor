@@ -1,2 +1,60 @@
-# Monitor
-Köln-Monitor - Statistiken zu Köln
+# Köln-Monitor · Prototyp Arbeitsmarkt
+
+Ein Datensammler holt die Arbeitsmarktzahlen der Bundesagentur für Arbeit für
+Köln, NRW und Deutschland. Er prüft sie und legt sie als JSON-Datei ab. Ein
+kleines Widget liest diese Datei und lässt sich per iFrame in We.Publish einbetten.
+
+```
+sammler/arbeitsmarkt.py            Datensammler (Python, nur Standardbibliothek)
+.github/workflows/arbeitsmarkt.yml Zeitsteuerung: werktags 10:17 und 13:17 Uhr
+docs/arbeitsmarkt.html             das Widget
+docs/data/arbeitsmarkt.json        die Daten mit Archiv aller bisher abgerufenen Monate
+docs/einbetten.js                  passt die iFrame-Höhe auf der We.Publish-Seite an
+```
+
+## Einrichten (etwa 20 Minuten)
+
+1. **Repository anlegen:** Auf GitHub ein neues Repository anlegen, z. B. `koeln-monitor`, und diesen Ordner hochladen.
+2. **GitHub Pages einschalten:** Settings › Pages › Source: *Deploy from a branch*, Branch `main`, Ordner `/docs`. Das Widget liegt danach unter
+   `https://<konto>.github.io/koeln-monitor/arbeitsmarkt.html`.
+3. **Eigene Subdomain (empfohlen):** Unter Settings › Pages › Custom domain z. B. `monitor.euer-medium.de` eintragen. Beim DNS-Anbieter einen CNAME-Eintrag auf `<konto>.github.io` setzen.
+4. **Ersten Lauf starten:** Reiter *Actions* › „Arbeitsmarktdaten aktualisieren“ › *Run workflow*. Der Lauf ersetzt die Startdatei durch die Daten der Schnittstelle.
+
+**Wichtig beim ersten Lauf:** Die Schnittstelle der BA gibt es erst seit Dezember 2025. Ihr genaues CSV-Format war beim Bau des Prototyps nicht abrufbar. Der Sammler sucht die Zeilen *Arbeitslose insgesamt* und *Arbeitslosenquote (alle zivilen Erwerbspersonen)* daher selbst und bricht ab, wenn er sie nicht eindeutig findet. Schlägt der erste Lauf fehl, auf einem Rechner `python sammler/arbeitsmarkt.py --dump` ausführen. Mit dieser Ausgabe lässt sich der Abschnitt „Auswertung“ im Skript in wenigen Minuten anpassen.
+
+## Einbetten in We.Publish
+
+In einen Embed- oder HTML-Block einfügen:
+
+```html
+<iframe
+  src="https://monitor.euer-medium.de/arbeitsmarkt.html"
+  data-koeln-monitor
+  title="Köln-Monitor: Arbeitslosigkeit in Köln, NRW und Deutschland"
+  style="width:100%;height:620px;border:0"
+  loading="lazy"></iframe>
+<script src="https://monitor.euer-medium.de/einbetten.js" defer></script>
+```
+
+- Die `height` ist nur der Startwert. Läuft das Skript, passt sich der iFrame der Höhe des Widgets an.
+- Lässt der Block kein `<script>` zu, die Höhe fest auf etwa 620 px (Desktop) setzen. Sobald der Verlauf sichtbar ist, braucht das Widget etwa 900 px.
+- GitHub Pages erlaubt das Einbetten in fremde Seiten. Bei einem anderen Server darf er weder `X-Frame-Options: DENY` senden noch ein `frame-ancestors` ohne eure Domain.
+
+## Was das Widget zeigt
+
+- **Titel als Befund**, automatisch erzeugt, z. B. „Köln: 8,9 % Arbeitslosigkeit – 1,2 Punkte über NRW“.
+- **Balken** für Köln, NRW und Deutschland mit der Zahl der Arbeitslosen und der Veränderung zum Vorjahresmonat.
+- **Tabelle** mit den letzten drei Monaten und dem Vorjahresmonat.
+- **Verlaufsdiagramm**, sobald das Archiv sechs Monate ohne Lücke enthält. Die Schnittstelle liefert pro Abruf nur drei Monate, deshalb wächst der Verlauf mit jedem Monat. Ältere Monate lassen sich nachtragen, z. B. über die Zeitreihen-Schnittstelle der BA (`EckwerteZeitreiheALO…`) oder von Hand in der JSON-Datei.
+
+Parameter: `?daten=<url>` für eine andere Datendatei, `?id=<name>` für mehrere Widgets auf einer Seite.
+
+## Sicherungen
+
+- Der Sammler veröffentlicht nichts, wenn eine Region fehlt, die Regionen verschiedene Berichtsmonate haben, ein Wert unplausibel ist oder die Quote um mehr als 1,5 Punkte springt. Die alte Datei bleibt dann online, und GitHub meldet den fehlgeschlagenen Lauf per E-Mail.
+- Rückwirkende Korrekturen der BA werden übernommen und im Protokoll des Laufs vermerkt.
+- Das Widget setzt keine Cookies, nutzt keine externen Schriften oder Tracker und lädt nur die eigene JSON-Datei.
+
+## Startdaten
+
+`docs/data/arbeitsmarkt.json` enthält Werte, die von Hand aus BA-Veröffentlichungen übertragen wurden: Arbeitsmarktreport Köln, Stadt (November 2026) und Pressemitteilungen für NRW und Deutschland. Die Bundeswerte sind auf Tausend gerundet. Die NRW-Bestände sind aus den gemeldeten Veränderungen errechnet. Das Widget kennzeichnet diese Daten, bis der erste automatische Lauf sie ersetzt.

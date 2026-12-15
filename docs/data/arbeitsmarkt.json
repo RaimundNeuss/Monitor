@@ -1,0 +1,75 @@
+{
+  "thema": "Arbeitsmarkt",
+  "kennzahl": "Arbeitslosenquote bezogen auf alle zivilen Erwerbspersonen",
+  "quelle": "Statistik der Bundesagentur für Arbeit",
+  "quelle_url": "https://statistik.arbeitsagentur.de/",
+  "berichtsmonat": "2026-11",
+  "abgerufen": "2026-12-15T11:36:42+00:00",
+  "beispieldaten": false,
+  "hinweis": "Zahl der Arbeitslosen von der BA auf Vielfache von zehn gerundet.",
+  "regionen": {
+    "koeln": {
+      "name": "Köln",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 55590,
+          "quote": 8.9
+        },
+        "2026-09": {
+          "arbeitslose": 56246,
+          "quote": 9.0
+        },
+        "2026-10": {
+          "arbeitslose": 55980,
+          "quote": 8.9
+        },
+        "2026-11": {
+          "arbeitslose": 55810,
+          "quote": 8.9
+        }
+      }
+    },
+    "nrw": {
+      "name": "NRW",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 765710,
+          "quote": 7.6
+        },
+        "2026-09": {
+          "arbeitslose": 792700,
+          "quote": 7.9
+        },
+        "2026-10": {
+          "arbeitslose": 784580,
+          "quote": 7.8
+        },
+        "2026-11": {
+          "arbeitslose": 779270,
+          "quote": 7.7
+        }
+      }
+    },
+    "deutschland": {
+      "name": "Deutschland",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 2885090,
+          "quote": 6.1
+        },
+        "2026-09": {
+          "arbeitslose": 2994000,
+          "quote": 6.4
+        },
+        "2026-10": {
+          "arbeitslose": 2954600,
+          "quote": 6.3
+        },
+        "2026-11": {
+          "arbeitslose": 2936030,
+          "quote": 6.2
+        }
+      }
+    }
+  }
+}

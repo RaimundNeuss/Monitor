@@ -1,0 +1,41 @@
+name: Arbeitsmarktdaten aktualisieren
+
+on:
+  schedule:
+    # Werktags 10:17 und 13:17 Uhr (MEZ). Die BA veröffentlicht um 10:00 Uhr;
+    # ohne neue Daten ändert der Lauf nichts.
+    - cron: "17 9,12 * * 1-5"
+  workflow_dispatch: {}   # Handstart über den Reiter "Actions"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: datensammler
+  cancel-in-progress: false
+
+jobs:
+  sammeln:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Daten abrufen und prüfen
+        run: python sammler/arbeitsmarkt.py
+
+      - name: Änderungen veröffentlichen
+        run: |
+          if git diff --quiet docs/data; then
+            echo "Keine Änderungen."
+            exit 0
+          fi
+          git config user.name  "koeln-monitor-bot"
+          git config user.email "koeln-monitor-bot@users.noreply.github.com"
+          git add docs/data
+          git commit -m "Arbeitsmarkt: neue Daten $(date -u +%Y-%m-%d)"
+          git push
