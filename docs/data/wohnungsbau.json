@@ -1,0 +1,60 @@
+{
+  "thema": "Wohnungsbau in Köln",
+  "quelle": "Stadt Köln – Bauaufsichtsamt / Amt für Stadtentwicklung und Statistik",
+  "quelle_url": "https://www.stadt-koeln.de/politik-und-verwaltung/statistik/wohnverhaeltnisse-bautaetigkeit-koeln",
+  "stichtag": "jeweils 31.12.",
+  "neuestes_jahr": "2025",
+  "abgerufen": "2026-12-16T11:12:27+00:00",
+  "jahre": {
+    "2016": {
+      "genehmigt": 3767,
+      "fertiggestellt": 2387,
+      "ueberhang": 7172
+    },
+    "2017": {
+      "genehmigt": 2607,
+      "fertiggestellt": 2138,
+      "ueberhang": 7583
+    },
+    "2018": {
+      "genehmigt": 3047,
+      "fertiggestellt": 3923,
+      "ueberhang": 6742
+    },
+    "2019": {
+      "genehmigt": 2715,
+      "fertiggestellt": 2175,
+      "ueberhang": 7236
+    },
+    "2020": {
+      "genehmigt": 3659,
+      "fertiggestellt": 2013,
+      "ueberhang": 8694
+    },
+    "2021": {
+      "genehmigt": 3330,
+      "fertiggestellt": 2520,
+      "ueberhang": 9433
+    },
+    "2022": {
+      "genehmigt": 3045,
+      "fertiggestellt": 2327,
+      "ueberhang": 9912
+    },
+    "2023": {
+      "genehmigt": 3211,
+      "fertiggestellt": 3533,
+      "ueberhang": 9415
+    },
+    "2024": {
+      "genehmigt": 2931,
+      "fertiggestellt": 1819,
+      "ueberhang": 10308
+    },
+    "2025": {
+      "genehmigt": 2326,
+      "fertiggestellt": 4623,
+      "ueberhang": 7821
+    }
+  }
+}

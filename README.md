@@ -55,6 +55,35 @@ Parameter: `?daten=<url>` für eine andere Datendatei, `?id=<name>` für mehrere
 - Rückwirkende Korrekturen der BA werden übernommen und im Protokoll des Laufs vermerkt.
 - Das Widget setzt keine Cookies, nutzt keine externen Schriften oder Tracker und lädt nur die eigene JSON-Datei.
 
-## Startdaten
+---
+
+# Modul Wohnungsbau
+
+Genehmigte und fertiggestellte Wohnungen in Köln je Jahr sowie der Bauüberhang zum Jahresende. Quelle sind die städtischen Zahlen (Stadt Köln, Bauaufsichtsamt / Amt für Stadtentwicklung und Statistik). Sie stammen aus der Tabelle „Wohnungsbautätigkeit in Köln“ auf
+https://www.stadt-koeln.de/politik-und-verwaltung/statistik/wohnverhaeltnisse-bautaetigkeit-koeln
+
+```
+sammler/wohnungsbau.py              liest die Tabelle der Stadt, prüft und archiviert
+.github/workflows/wohnungsbau.yml   jeden Montag 8:23 Uhr
+docs/wohnungsbau.html               das Widget
+docs/data/wohnungsbau.json          alle Jahre (auch solche, die aus dem 10-Jahres-Fenster der Seite fallen)
+```
+
+- Die Stadt aktualisiert die Tabelle etwa einmal im Jahr, meist im Frühjahr. Der wöchentliche Lauf findet die neuen Zahlen ohne Zutun.
+- Nachträgliche Korrekturen der Stadt werden übernommen und im Protokoll des Laufs vermerkt.
+- Bei unplausiblen Werten, Lücken in den Jahren oder einer veränderten Seite bricht der Sammler ab, und die alte Datei bleibt online. Zum Prüfen: `python sammler/wohnungsbau.py --dump`.
+- Monatswerte gibt es nicht: Die Stadt veröffentlicht jährlich, und die Landesdatenbank NRW führt die Baugenehmigungen nur als Jahrestabellen (31111-01i ff.). Monatszahlen für Köln stehen nur in den PDF-Berichten von IT.NRW.
+
+Einbetten in We.Publish:
+
+```html
+<iframe src="https://raimundneuss.github.io/Monitor/wohnungsbau.html"
+  data-koeln-monitor title="Köln-Monitor: Wohnungsbau in Köln"
+  style="width:100%;height:900px;border:0" loading="lazy"></iframe>
+```
+
+---
+
+## Startdaten Arbeitsmarkt
 
 `docs/data/arbeitsmarkt.json` enthält Werte, die von Hand aus BA-Veröffentlichungen übertragen wurden: Arbeitsmarktreport Köln, Stadt (November 2026) und Pressemitteilungen für NRW und Deutschland. Die Bundeswerte sind auf Tausend gerundet. Die NRW-Bestände sind aus den gemeldeten Veränderungen errechnet. Das Widget kennzeichnet diese Daten, bis der erste automatische Lauf sie ersetzt.
