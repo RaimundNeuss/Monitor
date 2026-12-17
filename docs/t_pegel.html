@@ -27,6 +27,7 @@ body{font-family:'Outfit',Arial,sans-serif}
 .thema{font-weight:600;font-size:clamp(15px,8cqi,30px);line-height:1.15;margin:0}
 .zahl{font-weight:600;font-size:clamp(36px,22cqi,100px);line-height:1;letter-spacing:-.02em;white-space:nowrap;
  margin:auto 0 4cqi;font-variant-numeric:tabular-nums}
+.nb{white-space:nowrap}
 .text{font-weight:400;font-size:clamp(13px,6.5cqi,24px);line-height:1.3;margin:0}
 .pfeil{align-self:flex-end;font-size:clamp(16px,8cqi,30px);line-height:1;margin-top:4cqi;transition:transform .2s ease}
 .kachel:hover .pfeil,.kachel:focus-visible .pfeil{transform:translateX(.25em)}
@@ -56,7 +57,8 @@ const dt = new Intl.DateTimeFormat("de-DE", {timeZone: "Europe/Berlin", year: "n
 function zeigen(w, zeit) {
   const o = {}; for (const p of dt.formatToParts(new Date(zeit))) o[p.type] = p.value;
   document.getElementById("zahl").textContent = Math.round(w).toLocaleString("de-DE", {useGrouping: false}) + "\u202Fcm";
-  document.getElementById("text").textContent = `Kölner Pegel am ${+o.day}. ${MON[o.month - 1]} ${o.year}, ${+o.hour % 24}:${o.minute} Uhr`;
+  // Datum und Uhrzeit jeweils ohne Umbruch
+  document.getElementById("text").innerHTML = `Kölner Pegel am <span class="nb">${+o.day}. ${MON[o.month - 1]} ${o.year},</span> <span class="nb">${+o.hour % 24}:${o.minute} Uhr</span>`;
   const hoch = w >= HOCH;
   document.getElementById("kachel").classList.toggle("hoch", hoch);
   document.getElementById("thema").textContent = hoch ? "Rhein · Hochwasser" : "Rhein";
