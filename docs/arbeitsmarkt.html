@@ -6,15 +6,20 @@
 <title>Köln Monitor: Arbeitsmarkt</title>
 <!-- Höhenanpassung im We.Publish-Embed: iframe-resizer (GPL v3), https://iframe-resizer.com -->
 <script async src="https://cdn.jsdelivr.net/npm/@iframe-resizer/child@5.5.9"></script>
- <meta name="claude:search" content="Einbettbares Daten-Widget des Köln-Monitors zur Arbeitslosigkeit. Es vergleicht die Arbeitslosenquote in Köln mit NRW und Deutschland als Balken, zeigt die Veränderung zum Vorjahr und die letzten Monate. Schlichtes Zeitungsgrafik-Design zum Einbetten per iFrame.">
+ <meta name="claude:search" content="Einbettbares Daten-Widget des Köln Monitors zur Arbeitslosigkeit. Es vergleicht die Arbeitslosenquote in Köln mit NRW und Deutschland als Balken, zeigt die Veränderung zum Vorjahr und die letzten Monate. Schlichtes Zeitungsgrafik-Design zum Einbetten per iFrame.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
- --bg:light-dark(#ffffff,#121417);--ink:light-dark(#14161a,#eceef1);--ink2:light-dark(#5b6069,#a2a8b2);
- --line:light-dark(#e3e5e9,#2a2e35);--track:light-dark(#f1f2f4,#1d2025);
- --koeln:light-dark(#257de0,#338ced);--nrw:light-dark(#f47230,#e76624);--de:light-dark(#00b894,#00a888)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+ /* Köln Monitor Farben: Moosgrün, Hellgrün, Orange, Flieder, Sand in 100/80/60/40/20 % */
+ --moos:#14322D;--moos80:#435B57;--moos60:#728481;--moos40:#A1ADAB;--moos20:#D0D6D5;
+ --hell:#A0C8B4;--hell80:#B3D3C3;--hell60:#C6DED2;--hell40:#D9E9E1;--hell20:#ECF4F0;
+ --orange:#FF5A3C;--flieder:#BEAAE6;--sand:#E6DCB4;
+ --bg:#ffffff;--ink:var(--moos);--ink2:var(--moos80);--line:var(--moos20);--track:var(--hell20);
+ --koeln:var(--hell);--nrw:var(--moos);--de:var(--moos)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Outfit',Arial,sans-serif;overflow-x:clip}
 .w{max-width:760px;margin:0 auto;padding:20px 16px 16px}
 .zahl{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -25,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-app
 
 <style>
 .marke{font-size:13px;color:var(--ink2);margin:0 0 6px}
-h1{font-size:clamp(22px,4.2vw,30px);line-height:1.15;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+h1{font-size:clamp(22px,4.2vw,30px);line-height:1.15;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}
 .unter{color:var(--ink2);margin:0 0 18px;font-size:15px}
 </style>
 <p class="marke">Köln Monitor · Arbeitsmarkt</p>
@@ -38,7 +43,7 @@ h1{font-size:clamp(22px,4.2vw,30px);line-height:1.15;margin:0 0 6px;font-weight:
 .b .n{font-weight:600}
 .b .spur{position:relative;height:30px;background:var(--track);border-radius:4px}
 .b .f{position:absolute;inset:0 auto 0 0;border-radius:4px;transition:width .5s ease}
-.b .wert{position:absolute;top:50%;transform:translateY(-50%);font-weight:700;padding-left:8px;white-space:nowrap}
+.b .wert{position:absolute;top:50%;transform:translateY(-50%);font-weight:600;padding-left:8px;white-space:nowrap}
 .b .info{grid-column:2;font-size:13px;color:var(--ink2)}
 .b.k .n{font-size:17px}
 .b.k .spur{height:38px}
@@ -51,8 +56,8 @@ h1{font-size:clamp(22px,4.2vw,30px);line-height:1.15;margin:0 0 6px;font-weight:
 h2{font-size:16px;margin:0 0 8px}
 .verlauf{margin:0 0 18px}
 svg{display:block;width:100%;height:220px;overflow:visible}
-svg text{font:12px system-ui,sans-serif;fill:var(--ink2)}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 8px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .1s}
+svg text{font:12px 'Outfit',Arial,sans-serif;fill:var(--ink2)}
+.tip{position:absolute;pointer-events:none;background:var(--moos);color:#fff;font-size:13px;padding:6px 8px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .1s}
 .legende{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink2);margin:6px 0 0}
 .legende i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -84,7 +89,7 @@ const ID = P.get("id") || "arbeitsmarkt";
 const REG = [
   {k: "koeln", farbe: "var(--koeln)"},
   {k: "nrw", farbe: "var(--nrw)"},
-  {k: "deutschland", farbe: "var(--de)"}
+  {k: "deutschland", farbe: "var(--de)", strich: "5 4"}
 ];
 const MON = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 const MK = ["Jan","Feb","Mrz","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
@@ -167,7 +172,7 @@ function zeigen(D) {
 function diagramm(r, reihe, w) {
   const box = $("diagramm");
   box.innerHTML = `<svg id="svg" role="img" aria-label="Verlauf der Arbeitslosenquote"></svg><div class="tip" id="tip"></div>
-    <div class="legende">${r.map(x => `<span><i style="background:${x.farbe}"></i>${esc(x.name)}</span>`).join("")}</div>`;
+    <div class="legende">${r.map(x => `<span><i style="background:${x.strich ? `repeating-linear-gradient(90deg,${x.farbe} 0 5px,transparent 5px 8px)` : x.farbe}"></i>${esc(x.name)}</span>`).join("")}</div>`;
   const svg = $("svg"), tip = $("tip");
   const werte = r.flatMap(x => reihe.map(m => w(x, m, "quote"))).filter(v => v != null);
   const lo = Math.floor(Math.min(...werte) - .5), hi = Math.ceil(Math.max(...werte) + .5);
@@ -182,7 +187,7 @@ function diagramm(r, reihe, w) {
     reihe.forEach((m, i) => { if (i % schritt === 0 && !(i === zuletzt && letzte - zuletzt > 0 && letzte - zuletzt < schritt) || i === letzte) s += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${esc(kurz(m))}</text>`; });
     r.slice().reverse().forEach(z => {
       const pts = reihe.map((m, i) => [i, w(z, m, "quote")]).filter(p => p[1] != null);
-      s += `<polyline fill="none" stroke="${z.farbe}" stroke-width="${z.k === "koeln" ? 3 : 2}" stroke-linejoin="round" points="${pts.map(p => x(p[0]) + "," + y(p[1])).join(" ")}"/>`;
+      s += `<polyline fill="none" stroke="${z.farbe}" stroke-width="${z.k === "koeln" ? 3.5 : 2}"${z.strich ? ` stroke-dasharray="${z.strich}"` : ""} stroke-linejoin="round" points="${pts.map(p => x(p[0]) + "," + y(p[1])).join(" ")}"/>`;
     });
     s += `<line id="kreuz" y1="${T}" y2="${H - B}" stroke="var(--ink2)" stroke-dasharray="3 3" opacity="0"/>`;
     svg.innerHTML = s;
