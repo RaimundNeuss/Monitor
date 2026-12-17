@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Köln Monitor: Arbeitsmarkt (Teaser)</title>
+<!-- Höhenanpassung im We.Publish-Embed: iframe-resizer (GPL v3), https://iframe-resizer.com -->
+<script async src="https://cdn.jsdelivr.net/npm/@iframe-resizer/child@5.5.9"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--moos:#14322D;--hell:#A0C8B4}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent}
+body{font-family:'Outfit',Arial,sans-serif}
+.rahmen{container-type:inline-size;max-width:480px}
+.kachel{display:flex;flex-direction:column;aspect-ratio:1/1;padding:9cqi 9cqi 8cqi;
+ background:var(--moos);color:#fff;text-decoration:none;border-radius:2px;
+ transition:background-color .2s ease,color .2s ease}
+.kachel:hover,.kachel:focus-visible{background:var(--hell);color:var(--moos)}
+.kachel:focus-visible{outline:3px solid var(--moos);outline-offset:3px}
+.thema{font-weight:600;font-size:clamp(15px,8cqi,30px);line-height:1.15;margin:0}
+.zahl{font-weight:600;font-size:clamp(40px,25cqi,110px);line-height:1;letter-spacing:-.02em;
+ margin:auto 0 4cqi;font-variant-numeric:tabular-nums}
+.text{font-weight:400;font-size:clamp(13px,6.5cqi,24px);line-height:1.3;margin:0}
+.pfeil{align-self:flex-end;font-size:clamp(16px,8cqi,30px);line-height:1;margin-top:4cqi;transition:transform .2s ease}
+.kachel:hover .pfeil,.kachel:focus-visible .pfeil{transform:translateX(.25em)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="rahmen">
+ <a class="kachel" id="kachel" href="arbeitsmarkt.html" target="_top">
+  <p class="thema">Arbeitsmarkt</p>
+  <p class="zahl" id="zahl">…</p>
+  <p class="text" id="text">Arbeitslosenquote für Köln</p>
+  <span class="pfeil" aria-hidden="true">→</span>
+ </a>
+</div>
+<script>
+{
+// Parameter: ?ziel=… (Linkziel, z. B. die We.Publish-Seite), ?daten=… (JSON-Pfad)
+const P = new URLSearchParams(location.search);
+const QUELLE = P.get("daten") || "data/arbeitsmarkt.json";
+const ZIEL = P.get("ziel");
+if (ZIEL && /^(https?:\/\/|[\w.-]+\.html)/.test(ZIEL)) document.getElementById("kachel").href = ZIEL;
+const MON = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+fetch(QUELLE, {cache: "no-cache"})
+  .then(a => { if (!a.ok) throw new Error(a.status); return a.json(); })
+  .then(D => {
+    const bm = D.berichtsmonat, q = ((D.regionen.koeln.monate || {})[bm] || {}).quote;
+    if (q == null) throw new Error("keine Quote");
+    const [j, n] = bm.split("-");
+    document.getElementById("zahl").textContent = q.toLocaleString("de-DE", {minimumFractionDigits: 1, maximumFractionDigits: 1}) + "\u202F%";
+    document.getElementById("text").textContent = "Arbeitslosenquote für Köln im " + MON[+n - 1] + " " + j;
+  })
+  .catch(() => { document.getElementById("zahl").textContent = "–"; });
+}
+</script>
+</body>
+</html>
