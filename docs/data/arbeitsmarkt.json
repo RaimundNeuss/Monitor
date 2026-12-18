@@ -4,7 +4,7 @@
   "quelle": "Statistik der Bundesagentur für Arbeit",
   "quelle_url": "https://statistik.arbeitsagentur.de/",
   "berichtsmonat": "2026-11",
-  "abgerufen": "2026-12-15T11:36:42+00:00",
+  "abgerufen": "2026-12-18T13:52:32+00:00",
   "beispieldaten": false,
   "hinweis": "Zahl der Arbeitslosen von der BA auf Vielfache von zehn gerundet.",
   "regionen": {
@@ -68,6 +68,516 @@
         "2026-11": {
           "arbeitslose": 2936030,
           "quote": 6.2
+        }
+      }
+    },
+    "berlin": {
+      "name": "Berlin",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 217970,
+          "quote": 10.2
+        },
+        "2026-10": {
+          "arbeitslose": 223250,
+          "quote": 10.4
+        },
+        "2026-11": {
+          "arbeitslose": 222430,
+          "quote": 10.3
+        }
+      }
+    },
+    "duesseldorf": {
+      "name": "Düsseldorf",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 28690,
+          "quote": 7.9
+        },
+        "2026-10": {
+          "arbeitslose": 29710,
+          "quote": 8.1
+        },
+        "2026-11": {
+          "arbeitslose": 29610,
+          "quote": 8.1
+        }
+      }
+    },
+    "frankfurt": {
+      "name": "Frankfurt am Main",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 30260,
+          "quote": 6.8
+        },
+        "2026-10": {
+          "arbeitslose": 31870,
+          "quote": 7.1
+        },
+        "2026-11": {
+          "arbeitslose": 31350,
+          "quote": 7.0
+        }
+      }
+    },
+    "hamburg": {
+      "name": "Hamburg",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 92790,
+          "quote": 8.2
+        },
+        "2026-10": {
+          "arbeitslose": 95280,
+          "quote": 8.3
+        },
+        "2026-11": {
+          "arbeitslose": 94760,
+          "quote": 8.3
+        }
+      }
+    },
+    "leipzig": {
+      "name": "Leipzig",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 29600,
+          "quote": 8.4
+        },
+        "2026-10": {
+          "arbeitslose": 32470,
+          "quote": 9.1
+        },
+        "2026-11": {
+          "arbeitslose": 31780,
+          "quote": 8.9
+        }
+      }
+    },
+    "muenchen": {
+      "name": "München",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 49040,
+          "quote": 5.3
+        },
+        "2026-10": {
+          "arbeitslose": 51690,
+          "quote": 5.5
+        },
+        "2026-11": {
+          "arbeitslose": 51180,
+          "quote": 5.4
+        }
+      }
+    },
+    "stuttgart": {
+      "name": "Stuttgart",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 23980,
+          "quote": 6.8
+        },
+        "2026-10": {
+          "arbeitslose": 24220,
+          "quote": 6.9
+        },
+        "2026-11": {
+          "arbeitslose": 23820,
+          "quote": 6.8
+        }
+      }
+    },
+    "bonn": {
+      "name": "Bonn",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 13540,
+          "quote": 7.3
+        },
+        "2026-10": {
+          "arbeitslose": 13770,
+          "quote": 7.4
+        },
+        "2026-11": {
+          "arbeitslose": 13640,
+          "quote": 7.3
+        }
+      }
+    },
+    "leverkusen": {
+      "name": "Leverkusen",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 6600,
+          "quote": 7.4
+        },
+        "2026-10": {
+          "arbeitslose": 7210,
+          "quote": 8.1
+        },
+        "2026-11": {
+          "arbeitslose": 7130,
+          "quote": 8.0
+        }
+      }
+    },
+    "euskirchen": {
+      "name": "Kreis Euskirchen",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 6140,
+          "quote": 5.6
+        },
+        "2026-10": {
+          "arbeitslose": 6370,
+          "quote": 5.8
+        },
+        "2026-11": {
+          "arbeitslose": 6320,
+          "quote": 5.8
+        }
+      }
+    },
+    "aachen": {
+      "name": "Städteregion Aachen",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 23860,
+          "quote": 7.5
+        },
+        "2026-10": {
+          "arbeitslose": 24040,
+          "quote": 7.6
+        },
+        "2026-11": {
+          "arbeitslose": 23840,
+          "quote": 7.5
+        }
+      }
+    },
+    "dueren": {
+      "name": "Kreis Düren",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 11030,
+          "quote": 7.4
+        },
+        "2026-10": {
+          "arbeitslose": 11630,
+          "quote": 7.8
+        },
+        "2026-11": {
+          "arbeitslose": 11560,
+          "quote": 7.8
+        }
+      }
+    },
+    "oberberg": {
+      "name": "Oberbergischer Kreis",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 8380,
+          "quote": 5.5
+        },
+        "2026-10": {
+          "arbeitslose": 8950,
+          "quote": 5.9
+        },
+        "2026-11": {
+          "arbeitslose": 8980,
+          "quote": 5.9
+        }
+      }
+    },
+    "rhein_erft": {
+      "name": "Rhein-Erft-Kreis",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 16840,
+          "quote": 6.3
+        },
+        "2026-10": {
+          "arbeitslose": 17560,
+          "quote": 6.5
+        },
+        "2026-11": {
+          "arbeitslose": 17350,
+          "quote": 6.5
+        }
+      }
+    },
+    "rhein_kreis_neuss": {
+      "name": "Rhein-Kreis Neuss",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 15840,
+          "quote": 6.3
+        },
+        "2026-10": {
+          "arbeitslose": 16230,
+          "quote": 6.5
+        },
+        "2026-11": {
+          "arbeitslose": 16060,
+          "quote": 6.4
+        }
+      }
+    },
+    "rhein_sieg": {
+      "name": "Rhein-Sieg-Kreis",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 18940,
+          "quote": 5.7
+        },
+        "2026-10": {
+          "arbeitslose": 19740,
+          "quote": 5.9
+        },
+        "2026-11": {
+          "arbeitslose": 19660,
+          "quote": 5.9
+        }
+      }
+    },
+    "rhein_berg": {
+      "name": "Rheinisch-Bergischer Kreis",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 9400,
+          "quote": 6.1
+        },
+        "2026-10": {
+          "arbeitslose": 9770,
+          "quote": 6.3
+        },
+        "2026-11": {
+          "arbeitslose": 9630,
+          "quote": 6.2
+        }
+      }
+    },
+    "land_bw": {
+      "name": "Baden-Württemberg",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 290480,
+          "quote": 4.5
+        },
+        "2026-10": {
+          "arbeitslose": 299660,
+          "quote": 4.6
+        },
+        "2026-11": {
+          "arbeitslose": 296390,
+          "quote": 4.6
+        }
+      }
+    },
+    "land_by": {
+      "name": "Bayern",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 305330,
+          "quote": 3.9
+        },
+        "2026-10": {
+          "arbeitslose": 316430,
+          "quote": 4.0
+        },
+        "2026-11": {
+          "arbeitslose": 314700,
+          "quote": 4.0
+        }
+      }
+    },
+    "land_bb": {
+      "name": "Brandenburg",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 84270,
+          "quote": 6.2
+        },
+        "2026-10": {
+          "arbeitslose": 85030,
+          "quote": 6.3
+        },
+        "2026-11": {
+          "arbeitslose": 84730,
+          "quote": 6.2
+        }
+      }
+    },
+    "land_hb": {
+      "name": "Bremen",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 42130,
+          "quote": 11.2
+        },
+        "2026-10": {
+          "arbeitslose": 41750,
+          "quote": 11.0
+        },
+        "2026-11": {
+          "arbeitslose": 41370,
+          "quote": 10.9
+        }
+      }
+    },
+    "land_he": {
+      "name": "Hessen",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 202390,
+          "quote": 5.7
+        },
+        "2026-10": {
+          "arbeitslose": 209610,
+          "quote": 5.9
+        },
+        "2026-11": {
+          "arbeitslose": 206680,
+          "quote": 5.8
+        }
+      }
+    },
+    "land_mv": {
+      "name": "Mecklenburg-Vorpommern",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 63600,
+          "quote": 7.8
+        },
+        "2026-10": {
+          "arbeitslose": 61320,
+          "quote": 7.5
+        },
+        "2026-11": {
+          "arbeitslose": 62720,
+          "quote": 7.7
+        }
+      }
+    },
+    "land_ni": {
+      "name": "Niedersachsen",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 265960,
+          "quote": 5.9
+        },
+        "2026-10": {
+          "arbeitslose": 271900,
+          "quote": 6.0
+        },
+        "2026-11": {
+          "arbeitslose": 270340,
+          "quote": 6.0
+        }
+      }
+    },
+    "land_rp": {
+      "name": "Rheinland-Pfalz",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 123380,
+          "quote": 5.4
+        },
+        "2026-10": {
+          "arbeitslose": 125700,
+          "quote": 5.5
+        },
+        "2026-11": {
+          "arbeitslose": 124030,
+          "quote": 5.4
+        }
+      }
+    },
+    "land_sl": {
+      "name": "Saarland",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 38070,
+          "quote": 7.2
+        },
+        "2026-10": {
+          "arbeitslose": 38690,
+          "quote": 7.3
+        },
+        "2026-11": {
+          "arbeitslose": 38470,
+          "quote": 7.3
+        }
+      }
+    },
+    "land_sn": {
+      "name": "Sachsen",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 145860,
+          "quote": 6.8
+        },
+        "2026-10": {
+          "arbeitslose": 152420,
+          "quote": 7.1
+        },
+        "2026-11": {
+          "arbeitslose": 151090,
+          "quote": 7.0
+        }
+      }
+    },
+    "land_st": {
+      "name": "Sachsen-Anhalt",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 85830,
+          "quote": 7.7
+        },
+        "2026-10": {
+          "arbeitslose": 86940,
+          "quote": 7.9
+        },
+        "2026-11": {
+          "arbeitslose": 86850,
+          "quote": 7.8
+        }
+      }
+    },
+    "land_sh": {
+      "name": "Schleswig-Holstein",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 93340,
+          "quote": 5.7
+        },
+        "2026-10": {
+          "arbeitslose": 93360,
+          "quote": 5.7
+        },
+        "2026-11": {
+          "arbeitslose": 93670,
+          "quote": 5.7
+        }
+      }
+    },
+    "land_th": {
+      "name": "Thüringen",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 67980,
+          "quote": 6.2
+        },
+        "2026-10": {
+          "arbeitslose": 68680,
+          "quote": 6.3
+        },
+        "2026-11": {
+          "arbeitslose": 68550,
+          "quote": 6.3
         }
       }
     }

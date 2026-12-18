@@ -6,7 +6,7 @@
 <title>Köln Monitor: Arbeitsmarkt</title>
 <!-- Höhenanpassung im We.Publish-Embed: iframe-resizer (GPL v3), https://iframe-resizer.com -->
 <script async src="https://cdn.jsdelivr.net/npm/@iframe-resizer/child@5.5.9"></script>
- <meta name="claude:search" content="Einbettbares Daten-Widget des Köln Monitors zur Arbeitslosigkeit. Es vergleicht die Arbeitslosenquote in Köln mit NRW und Deutschland als Balken, zeigt die Veränderung zum Vorjahr und die letzten Monate. Schlichtes Zeitungsgrafik-Design zum Einbetten per iFrame.">
+<meta name="claude:search" content="Einbettbares Daten-Widget des Köln Monitors zur Arbeitslosigkeit. Drei Ansichten zum Umschalten: Köln im Vergleich mit sieben anderen Großstädten, mit den Nachbarkreisen und mit allen 16 Bundesländern, jeweils als sortierte Balken mit NRW und Bund als Bezug. Darunter eine Tabelle der Monatswerte mit festem Vorjahreswert.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600&display=swap" rel="stylesheet">
@@ -16,8 +16,7 @@
  --moos:#14322D;--moos80:#435B57;--moos60:#728481;--moos40:#A1ADAB;--moos20:#D0D6D5;
  --hell:#A0C8B4;--hell80:#B3D3C3;--hell60:#C6DED2;--hell40:#D9E9E1;--hell20:#ECF4F0;
  --orange:#FF5A3C;--flieder:#BEAAE6;--sand:#E6DCB4;
- --bg:#ffffff;--ink:var(--moos);--ink2:var(--moos80);--line:var(--moos20);--track:var(--hell20);
- --koeln:var(--hell);--nrw:var(--moos);--de:var(--moos)}
+ --bg:#ffffff;--ink:var(--moos);--ink2:var(--moos80);--line:var(--moos20);--track:var(--hell20)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Outfit',Arial,sans-serif;overflow-x:clip}
 .w{max-width:760px;margin:0 auto;padding:20px 16px 16px}
@@ -31,51 +30,73 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Outfit',Arial
 <style>
 .marke{font-size:13px;color:var(--ink2);margin:0 0 6px}
 h1{font-size:clamp(22px,4.2vw,30px);line-height:1.15;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}
-.unter{color:var(--ink2);margin:0 0 18px;font-size:15px}
+.unter{color:var(--ink2);margin:0 0 16px;font-size:15px}
+.reiter{display:inline-flex;border:1px solid var(--moos);border-radius:8px;overflow:hidden;margin:0 0 18px}
+.reiter button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border:0;background:#fff;color:var(--moos);cursor:pointer}
+.reiter button+button{border-left:1px solid var(--moos)}
+.reiter button[aria-selected=true]{background:var(--moos);color:#fff;font-weight:600}
+@media(max-width:420px){.reiter{display:flex}.reiter button{flex:1;padding:0 8px;font-size:14px}}
+.reiter button:focus-visible{outline:3px solid var(--orange);outline-offset:-3px}
 </style>
 <p class="marke">Köln Monitor · Arbeitsmarkt</p>
 <h1 id="titel">Arbeitslosenquote in Köln</h1>
 <p class="unter" id="unter">Daten werden geladen …</p>
+<div class="reiter" role="tablist" aria-label="Vergleich wählen">
+ <button role="tab" id="r-grossstaedte" aria-selected="true" aria-controls="ansicht">Großstädte</button>
+ <button role="tab" id="r-nachbarn" aria-selected="false" aria-controls="ansicht">Nachbarn</button>
+ <button role="tab" id="r-laender" aria-selected="false" aria-controls="ansicht">Bundesländer</button>
+</div>
 
 <style>
-.balken{display:grid;gap:14px;margin:0 0 22px}
-.b{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 12px;align-items:center}
-.b .n{font-weight:600}
-.b .spur{position:relative;height:30px;background:var(--track);border-radius:4px}
-.b .f{position:absolute;inset:0 auto 0 0;border-radius:4px;transition:width .5s ease}
-.b .wert{position:absolute;top:50%;transform:translateY(-50%);font-weight:600;padding-left:8px;white-space:nowrap}
-.b .info{grid-column:2;font-size:13px;color:var(--ink2)}
-.b.k .n{font-size:17px}
-.b.k .spur{height:38px}
-.b.k .wert{font-size:18px}
-@media(max-width:480px){.b{grid-template-columns:1fr}.b .info{grid-column:1}}
+.ansicht{position:relative}
+.kopf{display:grid;grid-template-columns:11em minmax(0,1fr) 5.5em;gap:12px;font-size:12.5px;color:var(--ink2);margin:0 0 4px}
+.kopf span:last-child{text-align:right}
+.balken{display:grid;gap:6px;margin:0 0 8px}
+.b{display:grid;grid-template-columns:11em minmax(0,1fr) 5.5em;gap:12px;align-items:center;min-height:30px;border-radius:4px}
+.b .n{line-height:1.2}
+.b.koeln .n{font-weight:600}
+.b .spur{position:relative;height:24px}
+.b .f{position:absolute;inset:0 auto 0 0;border-radius:0 4px 4px 0;transition:width .4s ease}
+.b .wert{position:absolute;top:50%;transform:translateY(-50%);padding-left:8px;white-space:nowrap;font-weight:600}
+.b .dv{text-align:right;font-size:14px;color:var(--ink2)}
+.b:hover{background:var(--hell20)}
+.legende{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink2);margin:6px 0 4px}
+.legende i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.fehlt{font-size:13px;color:var(--ink2);margin:4px 0 0}
+.tip{position:absolute;pointer-events:none;background:var(--moos);color:#fff;font-size:13px;padding:6px 8px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:3}
+@media(max-width:520px){
+ .kopf{grid-template-columns:minmax(0,1fr) 5.5em}.kopf span:first-child{display:none}
+ .b{grid-template-columns:minmax(0,1fr) 5.5em;gap:0 12px}.b .n{grid-column:1/-1;font-size:14px}.b .spur{grid-column:1}.b .dv{grid-column:2}}
 </style>
-<div class="balken" id="balken" role="list" aria-label="Arbeitslosenquote im Vergleich"></div>
-
-<style>
-h2{font-size:16px;margin:0 0 8px}
-.verlauf{margin:0 0 18px}
-svg{display:block;width:100%;height:220px;overflow:visible}
-svg text{font:12px 'Outfit',Arial,sans-serif;fill:var(--ink2)}
-.tip{position:absolute;pointer-events:none;background:var(--moos);color:#fff;font-size:13px;padding:6px 8px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .1s}
-.legende{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink2);margin:6px 0 0}
-.legende i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
-th:first-child,td:first-child{text-align:left}
-th{font-weight:600;color:var(--ink2);font-size:13px}
-.scroll{overflow-x:auto}
-</style>
-<section class="verlauf" id="verlauf">
- <h2 id="verlaufTitel">Die letzten Monate</h2>
- <div id="diagramm" style="position:relative"></div>
- <div class="scroll"><table id="tabelle"></table></div>
+<section class="ansicht" id="ansicht" role="tabpanel" aria-labelledby="r-grossstaedte">
+ <div class="kopf" aria-hidden="true"><span></span><span id="kopfMonat">Arbeitslosenquote</span><span>zum Vorjahr</span></div>
+ <div class="balken" id="balken" role="list"></div>
+ <div class="legende" id="legende"></div>
+ <p class="fehlt" id="fehlt"></p>
+ <div class="tip" id="tip"></div>
 </section>
+
+<style>
+h2{font-size:16px;font-weight:600;margin:22px 0 2px}
+.hinweis{font-size:13px;color:var(--ink2);margin:0 0 8px}
+.scroll{overflow-x:auto;margin:0 0 18px;border-bottom:1px solid var(--line)}
+table{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;background:#fff}
+tbody tr:last-child td{border-bottom:0}
+th{font-weight:600;color:var(--ink2);font-size:13px}
+.s1{position:sticky;left:0;z-index:2;text-align:left;width:11em;min-width:11em;max-width:11em;white-space:normal;line-height:1.25}
+.s2{position:sticky;left:11em;z-index:2;background:var(--hell20);box-shadow:6px 0 6px -6px rgba(20,50,45,.35)}
+tr.koeln td{font-weight:600}
+@media(max-width:520px){.s1{width:8.5em;min-width:8.5em;max-width:8.5em;font-size:13px}.s2{left:8.5em}}
+</style>
+<h2>Die letzten Monate</h2>
+<p class="hinweis" id="tabHinweis">Arbeitslosenquote in %. Der Vorjahreswert bleibt beim seitlichen Scrollen stehen.</p>
+<div class="scroll" id="scroll"><table id="tabelle"></table></div>
 
 <style>
 .fuss{font-size:12.5px;color:var(--ink2);border-top:1px solid var(--line);padding-top:10px;margin:0}
 .fuss a{color:inherit}
-.bsp{display:inline-block;background:var(--track);border-radius:4px;padding:1px 6px;margin-right:6px}
+.bsp{display:inline-block;background:var(--sand);color:#000;border-radius:4px;padding:1px 6px;margin-right:6px}
 </style>
 <p class="fuss" id="fuss"></p>
 
@@ -86,13 +107,37 @@ th{font-weight:600;color:var(--ink2);font-size:13px}
 const P = new URLSearchParams(location.search);
 const QUELLE = P.get("daten") || "data/arbeitsmarkt.json";
 const ID = P.get("id") || "arbeitsmarkt";
-const REG = [
-  {k: "koeln", farbe: "var(--koeln)"},
-  {k: "nrw", farbe: "var(--nrw)"},
-  {k: "deutschland", farbe: "var(--de)", strich: "5 4"}
-];
+
+// Farben nach Vorgabe der Redaktion (18.12.2026)
+const F = {koeln: "var(--orange)", vergleich: "var(--hell)", nrw: "var(--moos60)", bund: "var(--moos)"};
+const ANSICHTEN = {
+  grossstaedte: {
+    name: "Großstädte",
+    gruppe: "Großstädten",
+    regionen: ["koeln", "berlin", "duesseldorf", "frankfurt", "hamburg", "leipzig", "muenchen", "stuttgart", "deutschland"],
+    legende: [["koeln", "Köln"], ["vergleich", "andere Großstädte"], ["bund", "Deutschland"]]
+  },
+  nachbarn: {
+    name: "Nachbarn",
+    gruppe: "Nachbarkreisen",
+    regionen: ["koeln", "bonn", "leverkusen", "aachen", "dueren", "euskirchen", "oberberg", "rhein_erft", "rhein_kreis_neuss", "rhein_sieg", "rhein_berg", "nrw", "deutschland"],
+    legende: [["koeln", "Köln"], ["vergleich", "Städte und Kreise der Region"], ["nrw", "NRW"], ["bund", "Deutschland"]]
+  },
+  laender: {
+    name: "Bundesländer",
+    gruppe: "Bundesländern",
+    regionen: ["koeln", "land_bw", "land_by", "berlin", "land_bb", "land_hb", "hamburg", "land_he", "land_mv", "land_ni", "nrw", "land_rp", "land_sl", "land_sn", "land_st", "land_sh", "land_th", "deutschland"],
+    legende: [["koeln", "Köln"], ["vergleich", "Bundesländer"], ["nrw", "NRW"], ["bund", "Deutschland"]]
+  }
+};
+const farbe = k => k === "koeln" ? F.koeln : k === "nrw" ? F.nrw : k === "deutschland" ? F.bund : F.vergleich;
+const BEZUG = new Set(["nrw", "deutschland"]);
+
 const MON = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 const MK = ["Jan","Feb","Mrz","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+const ORD = ["höchste","zweithöchste","dritthöchste","vierthöchste","fünfthöchste","sechsthöchste"];
+const ORDN = ["niedrigste","zweitniedrigste","drittniedrigste","viertniedrigste","fünftniedrigste","sechstniedrigste"];
+const ZAHLW = ["null","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf"];
 const nf = new Intl.NumberFormat("de-DE");
 const pf = v => v == null ? "–" : v.toLocaleString("de-DE", {minimumFractionDigits: 1, maximumFractionDigits: 1});
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -100,113 +145,114 @@ const monat = m => { const [j, n] = m.split("-"); return MON[+n - 1] + " " + j; 
 const kurz = m => { const [j, n] = m.split("-"); return MK[+n - 1] + " " + j.slice(2); };
 const minus = (m, k) => { let [j, n] = m.split("-").map(Number); n -= k; while (n < 1) { n += 12; j--; } return j + "-" + String(n).padStart(2, "0"); };
 const $ = id => document.getElementById(id);
+const delta = (a, b) => (a == null || b == null) ? null : Math.round((a - b) * 10) / 10;
+const pp = d => d == null ? "–" : d === 0 ? "±0,0" : (d > 0 ? "+" : "−") + pf(Math.abs(d));
 
 function hoeheMelden() {
   try { parent.postMessage({typ: "koeln-monitor:hoehe", id: ID, hoehe: document.documentElement.scrollHeight}, "*"); } catch (e) {}
 }
 new ResizeObserver(hoeheMelden).observe(document.body);
 
-function delta(a, b) {
-  if (a == null || b == null) return null;
-  return Math.round((a - b) * 10) / 10;
-}
-function pp(d) {
-  if (d == null) return "";
-  if (d === 0) return "unverändert";
-  return (d > 0 ? "+" : "−") + pf(Math.abs(d)) + " Punkte";
-}
+let D = null;
+let aktiv = ANSICHTEN[P.get("ansicht")] ? P.get("ansicht") : "grossstaedte";
 
-function zeigen(D) {
-  const bm = D.berichtsmonat, vm = minus(bm, 1), vj = minus(bm, 12);
-  const r = REG.map(x => ({...x, ...D.regionen[x.k]}));
-  const w = (x, m, f) => (x.monate[m] || {})[f] ?? null;
-  const k = r[0], nrw = r[1], de = r[2];
-
-  // Titel als Befund
-  const qk = w(k, bm, "quote"), qn = w(nrw, bm, "quote"), qd = w(de, bm, "quote");
-  const ab = delta(qk, qn);
-  let t = "Köln: " + pf(qk) + " % Arbeitslosigkeit";
-  if (ab != null) t += ab > 0 ? " – " + pf(ab) + " Punkte über NRW" : ab < 0 ? " – " + pf(-ab) + " Punkte unter NRW" : " – gleichauf mit NRW";
-  $("titel").textContent = t;
-  const dv = delta(qk, w(k, vj, "quote"));
-  $("unter").textContent = "Arbeitslosenquote im " + monat(bm) + ", bezogen auf alle zivilen Erwerbspersonen." +
-    (dv == null ? "" : dv === 0 ? " In Köln so hoch wie vor einem Jahr."
-      : " In Köln " + pf(Math.abs(dv)) + " Punkte " + (dv > 0 ? "höher" : "niedriger") + " als vor einem Jahr.");
-
-  // Balken
-  const max = Math.max(...r.map(x => w(x, bm, "quote") || 0)) * 1.25;
-  $("balken").innerHTML = r.map((x, i) => {
-    const q = w(x, bm, "quote"), a = w(x, bm, "arbeitslose");
-    const dJ = delta(q, w(x, vj, "quote")), aJ = w(x, vj, "arbeitslose");
-    const pct = q == null ? 0 : q / max * 100;
-    let info = a == null ? "" : nf.format(a) + " Arbeitslose";
-    if (dJ != null) info += " · zum Vorjahr " + pp(dJ);
-    if (a != null && aJ != null) { const d = a - aJ; info += " (" + (d >= 0 ? "+" : "−") + nf.format(Math.abs(d)) + " Personen)"; }
-    return `<div class="b${i === 0 ? " k" : ""}" role="listitem">
-      <span class="n">${esc(x.name)}</span>
-      <div class="spur"><div class="f" style="width:${pct}%;background:${x.farbe}"></div>
-        <span class="wert zahl" style="left:${pct}%">${esc(pf(q))} %</span></div>
-      <span class="info zahl">${esc(info)}</span></div>`;
-  }).join("");
-
-  // Verlauf: Diagramm ab sechs Monaten, sonst Tabelle
-  const alle = [...new Set(r.flatMap(x => Object.keys(x.monate)))].sort();
-  const reihe = alle.filter(m => m > minus(bm, 24));
-  const lueckenlos = reihe.length >= 6 && reihe.every((m, i) => i === 0 || minus(m, 1) === reihe[i - 1]);
-  if (lueckenlos) {
-    $("verlaufTitel").textContent = "Verlauf seit " + monat(reihe[0]);
-    diagramm(r, reihe, w);
+function befund(ansicht, liste, bm) {
+  if (ansicht === ANSICHTEN.laender) {
+    // Köln gegen alle Länder (NRW zählt hier mit)
+    const k = liste.find(x => x.k === "koeln");
+    const laender = liste.filter(x => x.k !== "koeln" && x.k !== "deutschland");
+    const tiefer = laender.filter(x => x.q < k.q).length, n = laender.length;
+    if (tiefer === n) return `Köln liegt mit ${pf(k.q)} % über allen ${n} Bundesländern`;
+    if (tiefer === 0) return `Köln liegt mit ${pf(k.q)} % unter allen ${n} Bundesländern`;
+    return `Köln liegt mit ${pf(k.q)} % über ${tiefer} der ${n} Bundesländer`;
   }
-  const spalten = alle.filter(m => m === vj || m >= minus(bm, 2)).slice(-4);
-  $("tabelle").innerHTML = `<thead><tr><th>Quote in %</th>${spalten.map(m => `<th>${esc(m === vj ? kurz(m) + " (Vorjahr)" : kurz(m))}</th>`).join("")}</tr></thead>` +
-    `<tbody>${r.map(x => `<tr><td>${esc(x.name)}</td>${spalten.map(m => `<td class="zahl">${esc(pf(w(x, m, "quote")))}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  // Rang Kölns unter den Vergleichsregionen (ohne NRW und Bund)
+  const orte = liste.filter(x => !BEZUG.has(x.k));
+  const k = orte.find(x => x.k === "koeln");
+  const hoeher = orte.filter(x => x.q > k.q).length, gleich = orte.filter(x => x.q === k.q && x.k !== "koeln");
+  const n = orte.length, anz = n <= 12 ? ZAHLW[n] : nf.format(n);
+  let platz;
+  if (hoeher < n / 2) platz = ORD[hoeher] ? "die " + ORD[hoeher] : "Platz " + (hoeher + 1) + " bei der";
+  else { const tiefer = orte.filter(x => x.q < k.q).length; platz = ORDN[tiefer] ? "die " + ORDN[tiefer] : "Platz " + (hoeher + 1) + " bei der"; }
+  let t = ansicht === ANSICHTEN.nachbarn
+    ? `Köln hat in der Region ${platz} Arbeitslosenquote`
+    : `Köln hat unter ${anz} ${ansicht.gruppe} ${platz} Arbeitslosenquote`;
+  if (gleich.length) t += ` – gleichauf mit ${gleich.map(x => x.name).join(" und ")}`;
+  return t;
+}
 
-  // Fuß
+function zeigen() {
+  const A = ANSICHTEN[aktiv];
+  const bm = D.berichtsmonat, vj = minus(bm, 12);
+  const w = (k, m) => ((D.regionen[k] || {}).monate || {})[m] || {};
+  const liste = A.regionen.map(k => ({k, name: (D.regionen[k] || {}).name || k, q: w(k, bm).quote ?? null, a: w(k, bm).arbeitslose ?? null, qj: w(k, vj).quote ?? null}));
+  const da = liste.filter(x => x.q != null).sort((x, y) => y.q - x.q || (x.k === "koeln" ? -1 : y.k === "koeln" ? 1 : 0));
+  const fehlt = liste.filter(x => x.q == null);
+
+  for (const [k, a] of Object.entries(ANSICHTEN)) {
+    const b = $("r-" + k); b.setAttribute("aria-selected", k === aktiv); b.tabIndex = k === aktiv ? 0 : -1;
+  }
+  $("ansicht").setAttribute("aria-labelledby", "r-" + aktiv);
+
+  const koeln = da.find(x => x.k === "koeln");
+  const de = da.find(x => x.k === "deutschland");
+  $("titel").textContent = koeln && da.filter(x => !BEZUG.has(x.k)).length > 1 ? befund(A, da, bm) : "Arbeitslosenquote in Köln";
+  $("unter").textContent = `Arbeitslosenquote im ${monat(bm)}, bezogen auf alle zivilen Erwerbspersonen.` +
+    (koeln ? ` Köln: ${pf(koeln.q)} %` : "") + (de ? `, Deutschland: ${pf(de.q)} %.` : ".");
+  $("kopfMonat").textContent = `Arbeitslosenquote ${monat(bm)}`;
+
+  const max = Math.max(...da.map(x => x.q)) * 1.18;
+  $("balken").innerHTML = da.map((x, i) => {
+    const pct = x.q / max * 100, dj = delta(x.q, x.qj);
+    return `<div class="b ${x.k === "koeln" ? "koeln" : ""}" role="listitem" data-i="${i}" aria-label="${esc(x.name)}: ${esc(pf(x.q))} Prozent, zum Vorjahr ${esc(pp(dj))} Punkte">
+      <span class="n">${esc(x.name)}</span>
+      <div class="spur"><div class="f" style="width:${pct}%;background:${farbe(x.k)}"></div><span class="wert zahl" style="left:${pct}%">${esc(pf(x.q))} %</span></div>
+      <span class="dv zahl">${esc(pp(dj))}</span></div>`;
+  }).join("");
+  $("legende").innerHTML = A.legende.map(([k, t]) => `<span><i style="background:${F[k]}"></i>${esc(t)}</span>`).join("") +
+    `<span>„zum Vorjahr“: Veränderung in Prozentpunkten gegenüber ${esc(monat(vj))}</span>`;
+  $("fehlt").textContent = fehlt.length ? `Noch keine Daten für ${monat(bm)}: ${fehlt.map(x => x.name).join(", ")}.` : "";
+
+  // Tooltip
+  const tip = $("tip"), box = $("ansicht");
+  $("balken").onpointermove = e => {
+    const row = e.target.closest(".b"); if (!row) { tip.style.opacity = 0; return; }
+    const x = da[+row.dataset.i];
+    tip.textContent = `${x.name}: ${pf(x.q)} %` + (x.a != null ? ` · ${nf.format(x.a)} Arbeitslose` : "") + (x.qj != null ? ` · ${kurz(vj)}: ${pf(x.qj)} %` : "");
+    tip.style.opacity = 1;
+    const rb = row.getBoundingClientRect(), bb = box.getBoundingClientRect();
+    tip.style.top = (rb.top - bb.top - 34) + "px";
+    tip.style.left = Math.max(0, Math.min(e.clientX - bb.left - tip.offsetWidth / 2, bb.width - tip.offsetWidth)) + "px";
+  };
+  $("balken").onpointerleave = () => { tip.style.opacity = 0; };
+
+  // Tabelle: Region und Vorjahreswert stehen fest, die Monate danach scrollen
+  const monate = [...new Set(A.regionen.flatMap(k => Object.keys((D.regionen[k] || {}).monate || {})))].filter(m => m > vj).sort();
+  const zeilen = liste.filter(x => D.regionen[x.k]);
+  $("tabelle").innerHTML = `<thead><tr><th class="s1">Region</th><th class="s2">${esc(kurz(vj))}<br><span style="font-weight:400">Vorjahr</span></th>${monate.map(m => `<th>${esc(kurz(m))}</th>`).join("")}</tr></thead><tbody>` +
+    zeilen.map(x => `<tr class="${x.k === "koeln" ? "koeln" : ""}"><td class="s1">${esc(x.name)}</td><td class="s2 zahl">${esc(pf(w(x.k, vj).quote ?? null))}</td>${monate.map(m => `<td class="zahl">${esc(pf(w(x.k, m).quote ?? null))}</td>`).join("")}</tr>`).join("") + `</tbody>`;
+  const sc = $("scroll"); sc.scrollLeft = sc.scrollWidth;
+
   const stand = D.abgerufen ? " · abgerufen am " + new Date(D.abgerufen).toLocaleDateString("de-DE") : "";
-  $("fuss").innerHTML = (D.beispieldaten ? `<span class="bsp">Startdaten, von Hand übertragen</span>` : "") +
-    `Quelle: <a href="${esc(D.quelle_url)}" target="_blank" rel="noopener">${esc(D.quelle)}</a> · Berichtsmonat ${esc(monat(bm))}${esc(stand)}` +
-    (D.hinweis ? `<br>${esc(D.hinweis)}` : "");
+  $("fuss").innerHTML = (D.beispieldaten ? `<span class="bsp">Beispieldaten, nicht amtlich</span>` : "") + `Quelle: <a href="${esc(D.quelle_url)}" target="_blank" rel="noopener">${esc(D.quelle)}</a> · Berichtsmonat ${esc(monat(bm))}${esc(stand)}<br>` +
+    (aktiv === "grossstaedte" ? "Berlin und Hamburg sind Stadtstaaten; ihre Werte sind die Landeswerte. " : "") + "Veränderung zum Vorjahr: eigene Berechnung.";
   hoeheMelden();
 }
 
-function diagramm(r, reihe, w) {
-  const box = $("diagramm");
-  box.innerHTML = `<svg id="svg" role="img" aria-label="Verlauf der Arbeitslosenquote"></svg><div class="tip" id="tip"></div>
-    <div class="legende">${r.map(x => `<span><i style="background:${x.strich ? `repeating-linear-gradient(90deg,${x.farbe} 0 5px,transparent 5px 8px)` : x.farbe}"></i>${esc(x.name)}</span>`).join("")}</div>`;
-  const svg = $("svg"), tip = $("tip");
-  const werte = r.flatMap(x => reihe.map(m => w(x, m, "quote"))).filter(v => v != null);
-  const lo = Math.floor(Math.min(...werte) - .5), hi = Math.ceil(Math.max(...werte) + .5);
-  function zeichnen() {
-    const W = svg.clientWidth, H = 220, L = 34, R = 12, T = 10, B = 26;
-    const x = i => L + i * (W - L - R) / (reihe.length - 1);
-    const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
-    let s = "";
-    for (let v = lo; v <= hi; v++) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
-    const schritt = Math.ceil(reihe.length / Math.max(2, Math.floor((W - L) / 70)));
-    const letzte = reihe.length - 1, zuletzt = letzte - letzte % schritt;
-    reihe.forEach((m, i) => { if (i % schritt === 0 && !(i === zuletzt && letzte - zuletzt > 0 && letzte - zuletzt < schritt) || i === letzte) s += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${esc(kurz(m))}</text>`; });
-    r.slice().reverse().forEach(z => {
-      const pts = reihe.map((m, i) => [i, w(z, m, "quote")]).filter(p => p[1] != null);
-      s += `<polyline fill="none" stroke="${z.farbe}" stroke-width="${z.k === "koeln" ? 3.5 : 2}"${z.strich ? ` stroke-dasharray="${z.strich}"` : ""} stroke-linejoin="round" points="${pts.map(p => x(p[0]) + "," + y(p[1])).join(" ")}"/>`;
-    });
-    s += `<line id="kreuz" y1="${T}" y2="${H - B}" stroke="var(--ink2)" stroke-dasharray="3 3" opacity="0"/>`;
-    svg.innerHTML = s;
-    svg.onpointermove = e => {
-      const rc = svg.getBoundingClientRect();
-      const i = Math.max(0, Math.min(reihe.length - 1, Math.round((e.clientX - rc.left - L) / ((W - L - R) / (reihe.length - 1)))));
-      const k = $("kreuz"); k.setAttribute("x1", x(i)); k.setAttribute("x2", x(i)); k.setAttribute("opacity", 1);
-      tip.textContent = monat(reihe[i]) + ": " + r.map(z => z.name + " " + pf(w(z, reihe[i], "quote")) + " %").join(" · ");
-      tip.style.opacity = 1;
-      tip.style.left = Math.min(x(i) + 8, W - tip.offsetWidth) + "px"; tip.style.top = "0px";
-    };
-    svg.onpointerleave = () => { tip.style.opacity = 0; $("kreuz").setAttribute("opacity", 0); };
-  }
-  const ro = new ResizeObserver(zeichnen); ro.observe(svg);
+// Reiter: Klick und Pfeiltasten
+const keys = Object.keys(ANSICHTEN);
+for (const k of keys) {
+  $("r-" + k).addEventListener("click", () => { aktiv = k; if (D) zeigen(); });
+  $("r-" + k).addEventListener("keydown", e => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const i = (keys.indexOf(k) + (e.key === "ArrowRight" ? 1 : keys.length - 1)) % keys.length;
+    aktiv = keys[i]; if (D) zeigen(); $("r-" + aktiv).focus();
+  });
 }
 
 fetch(QUELLE, {cache: "no-cache"})
   .then(a => { if (!a.ok) throw new Error(a.status); return a.json(); })
-  .then(zeigen)
+  .then(d => { D = d; zeigen(); })
   .catch(() => {
     $("unter").textContent = "Die Daten konnten gerade nicht geladen werden. Bitte später erneut versuchen.";
     hoeheMelden();

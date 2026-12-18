@@ -42,12 +42,25 @@ In einen Embed- oder HTML-Block einfügen:
 
 ## Was das Widget zeigt
 
-- **Titel als Befund**, automatisch erzeugt, z. B. „Köln: 8,9 % Arbeitslosigkeit – 1,2 Punkte über NRW“.
-- **Balken** für Köln, NRW und Deutschland mit der Zahl der Arbeitslosen und der Veränderung zum Vorjahresmonat.
-- **Tabelle** mit den letzten drei Monaten und dem Vorjahresmonat.
-- **Verlaufsdiagramm**, sobald das Archiv sechs Monate ohne Lücke enthält. Die Schnittstelle liefert pro Abruf nur drei Monate, deshalb wächst der Verlauf mit jedem Monat. Ältere Monate lassen sich nachtragen, z. B. über die Zeitreihen-Schnittstelle der BA (`EckwerteZeitreiheALO…`) oder von Hand in der JSON-Datei.
+Drei Ansichten zum Umschalten (Reiter, auch per Pfeiltasten). Start mit „Großstädte“, per `?ansicht=nachbarn` oder `?ansicht=laender` mit einer anderen Ansicht.
 
-Parameter: `?daten=<url>` für eine andere Datendatei, `?id=<name>` für mehrere Widgets auf einer Seite.
+- **Großstädte:** Köln, Berlin, Düsseldorf, Frankfurt am Main, Hamburg, Leipzig, München, Stuttgart und Deutschland. Berlin und Hamburg sind Stadtstaaten und werden über die Ländertabelle der BA abgerufen.
+- **Nachbarn:** Köln, Bonn, Leverkusen, Städteregion Aachen, Kreis Düren, Kreis Euskirchen, Oberbergischer Kreis, Rhein-Erft-Kreis, Rhein-Kreis Neuss, Rhein-Sieg-Kreis, Rheinisch-Bergischer Kreis, NRW und Deutschland. Bergisch Gladbach fehlt bewusst: Die BA liefert Quoten nur für Kreise und kreisfreie Städte, die Stadt steckt im Rheinisch-Bergischen Kreis. Aus demselben Grund steht für Aachen die Städteregion Aachen (Stadt Aachen und neun Umlandgemeinden).
+- **Bundesländer:** Köln, alle 16 Länder und Deutschland. Farben: Köln Orange, NRW Moosgrün 60 %, die übrigen Länder Hellgrün, Deutschland Moosgrün.
+- **Balken**, absteigend nach der Quote sortiert. Farben: Köln Orange, Vergleichsregionen Hellgrün, NRW Moosgrün 60 %, Deutschland Moosgrün. Rechts die Veränderung zum Vorjahresmonat in Prozentpunkten. Beim Überfahren erscheinen die Zahl der Arbeitslosen und der Vorjahreswert.
+- **Titel als Befund**, automatisch erzeugt, z. B. „Köln hat unter acht Großstädten die zweithöchste Arbeitslosenquote“.
+- **Tabelle** aller gesammelten Monate seit dem Vorjahresmonat. Die Spalten „Region“ und „Vorjahr“ bleiben beim seitlichen Scrollen stehen. Die Tabelle öffnet beim neuesten Monat.
+- Fehlt für eine Region der aktuelle Monat, steht ein Hinweis unter den Balken.
+
+## Regionsnamen prüfen
+
+Die BA erwartet die amtlichen Regionsnamen. Für einige Städte probiert der Sammler mehrere Schreibweisen. Welche Namen funktionieren, zeigt:
+
+```
+python sammler/arbeitsmarkt.py --regionen
+```
+
+Köln, NRW und Deutschland sind Pflicht: Fehlt eine davon, bricht der Lauf ab. Die übrigen Regionen dürfen ausfallen. Sie bleiben dann auf dem alten Stand, und das Protokoll des Laufs nennt sie. Eine neue Schreibweise trägt man in der Liste `REGIONEN` oben im Skript nach.
 
 ## Sicherungen
 
