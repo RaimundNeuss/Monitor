@@ -1,0 +1,39 @@
+name: Blitzer (Geschwindigkeitsüberwachung)
+
+# Die Stadt veröffentlicht einmal im Jahr, bisher Ende April.
+# Der Lauf fragt jede Woche den Katalog von Offene Daten Köln ab
+# und wertet nur Jahre aus, die noch nicht im Archiv stehen.
+on:
+  schedule:
+    - cron: '41 5 * * 2'
+  workflow_dispatch:
+    inputs:
+      jahr:
+        description: 'Ein Jahr neu auswerten (leer = nur fehlende Jahre)'
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  sammeln:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Auswerten
+        run: |
+          if [ -n "${{ github.event.inputs.jahr }}" ]; then
+            python sammler/blitzer.py --jahr "${{ github.event.inputs.jahr }}"
+          else
+            python sammler/blitzer.py
+          fi
+      - name: Speichern
+        run: |
+          git config user.name "Köln Monitor"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/data/blitzer.json docs/data/blitzer_messstellen.json
+          git diff --cached --quiet || git commit -m "Blitzer: neues Jahr ausgewertet"
+          git push

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Köln Monitor: Blitzer & Co</title>
+<!-- Höhenanpassung im We.Publish-Embed: iframe-resizer (GPL v3), https://iframe-resizer.com -->
+<script async src="https://cdn.jsdelivr.net/npm/@iframe-resizer/child@5.5.9"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<meta name="claude:search" content="Einbettbares Daten-Widget des Köln Monitors zur städtischen Geschwindigkeitsüberwachung in Köln. Balkengrafiken nach Höhe der Überschreitung, Messstelle, Fahrzeugart und Kennzeichen sowie eine Karte der 86 Stadtteile, für jedes Jahr seit 2017 zum Durchklicken.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+ /* Köln Monitor Farben: Moosgrün, Hellgrün, Orange, Flieder, Sand in 100/80/60/40/20 % */
+ --moos:#14322D;--moos80:#435B57;--moos60:#728481;--moos40:#A1ADAB;--moos20:#D0D6D5;
+ --hell:#A0C8B4;--hell80:#B3D3C3;--hell60:#C6DED2;--hell40:#D9E9E1;--hell20:#ECF4F0;
+ --orange:#FF5A3C;--flieder:#BEAAE6;--sand:#E6DCB4;
+ --bg:#ffffff;--ink:var(--moos);--ink2:var(--moos80);--line:var(--moos20);--track:var(--hell20);
+ --balken:var(--moos);--spitze:var(--hell)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Outfit',Arial,sans-serif;overflow-x:clip}
+.w{max-width:760px;margin:0 auto;padding:20px 16px 16px}
+.zahl{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.marke{font-size:13px;color:var(--ink2);margin:0 0 6px}
+h1{font-size:clamp(22px,4.2vw,30px);line-height:1.15;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}
+.unter{color:var(--ink2);margin:0 0 16px;font-size:15px}
+
+/* Jahreswahl */
+.jahre{display:flex;align-items:center;gap:6px;margin:0 0 22px}
+.jahre .liste{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.jahre .liste::-webkit-scrollbar{display:none}
+.jahre button{font:inherit;font-size:14px;border:1px solid var(--moos20);background:#fff;color:var(--ink);
+ border-radius:6px;min-height:36px;padding:0 10px;cursor:pointer;flex:none}
+.jahre button:hover{border-color:var(--moos60)}
+.jahre button[aria-pressed="true"]{background:var(--moos);border-color:var(--moos);color:#fff;font-weight:600}
+.jahre .pfeil{width:36px;padding:0;font-size:18px;line-height:1}
+.jahre .pfeil:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:2px solid var(--moos);outline-offset:2px}
+
+h2{font-size:16px;margin:0 0 2px;font-weight:600}
+.hinweis{font-size:13px;color:var(--ink2);margin:0 0 10px}
+.block{margin:0 0 26px}
+svg{display:block;width:100%;overflow:visible}
+svg text{font:12px 'Outfit',Arial,sans-serif;fill:var(--ink2)}
+svg text.wert{fill:var(--ink);font-weight:600}
+svg text.anteil{fill:var(--ink2)}
+svg text.name{fill:var(--ink)}
+.rest{font-size:13px;color:var(--ink2);margin:6px 0 0}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+@media(max-width:560px){.zwei{grid-template-columns:1fr}}
+
+details{margin:4px 0 16px;font-size:14px}
+summary{cursor:pointer;color:var(--ink2);padding:6px 0;min-height:44px;display:flex;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff}
+th{font-weight:600;color:var(--ink2);font-size:13px}
+.scroll{overflow-x:auto}
+
+/* Reiter */
+.reiter{display:flex;gap:0;border-bottom:1px solid var(--line);margin:0 0 14px}
+.reiter button{font:inherit;font-size:15px;background:none;border:0;border-bottom:3px solid transparent;color:var(--ink2);
+ padding:8px 14px 7px;min-height:44px;cursor:pointer;margin-bottom:-1px}
+.reiter button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--moos);font-weight:600}
+[hidden]{display:none!important}
+
+/* Karte */
+.karte{position:relative;margin:0 0 6px}
+.karte svg path.st{stroke:#fff;stroke-width:.8;cursor:pointer}
+.karte svg path.st:hover,.karte svg path.st.aktiv{stroke:var(--orange);stroke-width:2}
+.karte svg text.lbl{font-size:11px;fill:#fff;font-weight:600;pointer-events:none;paint-order:stroke;stroke:var(--moos);stroke-width:2.5px}
+.tip{position:absolute;pointer-events:none;background:var(--moos);color:#fff;font-size:13px;line-height:1.35;padding:6px 8px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:2;max-width:240px}
+.skala{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink2);margin:6px 0 22px}
+.skala i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--moos20)}
+.ohne{list-style:none;padding:0;margin:0 0 8px;font-size:14px}
+.ohne li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:5px 0}
+
+.fuss{font-size:12.5px;color:var(--ink2);border-top:1px solid var(--line);padding-top:10px;margin:0}
+.fuss a{color:inherit}
+</style>
+</head>
+<body>
+<div class="w">
+<p class="marke">Köln Monitor · Blitzer &amp; Co</p>
+<h1 id="titel">Geschwindigkeitsüberwachung in Köln</h1>
+<p class="unter" id="unter">Daten werden geladen …</p>
+
+<div class="reiter" role="tablist" aria-label="Ansicht">
+  <button role="tab" id="r_ueberblick" aria-controls="v_ueberblick" aria-selected="true">Überblick</button>
+  <button role="tab" id="r_karte" aria-controls="v_karte" aria-selected="false">Stadtteile</button>
+</div>
+
+<div class="jahre" role="group" aria-label="Jahr wählen">
+  <button class="pfeil" id="zurueck" aria-label="Ein Jahr zurück">‹</button>
+  <div class="liste" id="jahrliste"></div>
+  <button class="pfeil" id="vor" aria-label="Ein Jahr vor">›</button>
+</div>
+
+<div id="v_ueberblick" role="tabpanel" aria-labelledby="r_ueberblick">
+<div class="block">
+  <h2>Wie viel zu schnell?</h2>
+  <p class="hinweis">Überschreitung in km/h, nach Abzug der Messtoleranz</p>
+  <svg id="g_stufen" role="img" aria-label="Säulendiagramm: Tempoverstöße nach Höhe der Überschreitung"></svg>
+</div>
+
+<div class="block">
+  <h2>Die zehn Messstellen mit den meisten Fällen</h2>
+  <p class="hinweis" id="ms_hinweis">Feste Blitzer und mobile Messungen, je Fahrtrichtung</p>
+  <svg id="g_ms" role="img" aria-label="Balkendiagramm: Tempoverstöße an den zehn häufigsten Messstellen"></svg>
+  <p class="rest" id="ms_rest"></p>
+</div>
+
+<div class="zwei">
+  <div class="block">
+    <h2>Nach Fahrzeugart</h2>
+    <p class="hinweis">Zusammengefasste Fahrzeugklassen</p>
+    <svg id="g_fz" role="img" aria-label="Säulendiagramm: Tempoverstöße nach Fahrzeugart"></svg>
+    <p class="rest" id="fz_rest"></p>
+  </div>
+  <div class="block">
+    <h2>Nach Kennzeichen</h2>
+    <p class="hinweis">Herkunft laut Ortskürzel</p>
+    <svg id="g_kz" role="img" aria-label="Säulendiagramm: Tempoverstöße nach Herkunft des Kennzeichens"></svg>
+    <p class="rest">Umland: BM, BN, DN, EU, GL, GM, JÜL, LEV, NE, SLE, SU</p>
+  </div>
+</div>
+
+<details><summary>Alle Jahre als Tabelle</summary><div class="scroll"><table id="tabelle"></table></div></details>
+</div>
+
+<div id="v_karte" role="tabpanel" aria-labelledby="r_karte" hidden>
+<div class="block">
+  <h2>Tempoverstöße nach Stadtteil</h2>
+  <p class="hinweis">Die Karte zeigt, wo die Stadt misst und wie oft es dort blitzt – nicht, wo in Köln am meisten gerast wird.</p>
+  <div class="karte" id="karte"><svg id="g_karte" role="img" aria-label="Karte der Kölner Stadtteile, eingefärbt nach Zahl der Tempoverstöße"></svg><div class="tip" id="tip"></div></div>
+  <div class="skala" id="skala"></div>
+</div>
+<div class="block">
+  <h2>Die zehn Stadtteile mit den meisten Fällen</h2>
+  <p class="hinweis">In Klammern: Zahl der Messstellen im Stadtteil</p>
+  <svg id="g_st" role="img" aria-label="Balkendiagramm: Tempoverstöße in den zehn Stadtteilen mit den meisten Fällen"></svg>
+</div>
+<div class="block">
+  <h2>Ohne Stadtteil</h2>
+  <p class="hinweis" id="ohne_hinweis">Feste Blitzer, für die die Stadt nur Straße, Brücke oder Autobahn nennt</p>
+  <ul class="ohne" id="ohne"></ul>
+</div>
+<details><summary>Alle Stadtteile als Tabelle</summary><div class="scroll"><table id="st_tabelle"></table></div></details>
+</div>
+
+<p class="fuss" id="fuss"></p>
+</div>
+
+<script>
+{
+const P = new URLSearchParams(location.search);
+const QUELLE = P.get("daten") || "data/blitzer.json";
+const ID = P.get("id") || "blitzer";
+const nf = new Intl.NumberFormat("de-DE");
+const pf = (v, d = 1) => v.toLocaleString("de-DE", {minimumFractionDigits: d, maximumFractionDigits: d});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+
+function hoeheMelden() {
+  try { parent.postMessage({typ: "koeln-monitor:hoehe", id: ID, hoehe: document.documentElement.scrollHeight}, "*"); } catch (e) {}
+}
+new ResizeObserver(hoeheMelden).observe(document.body);
+
+let D, jahre, J, GEO = null, ANSICHT = P.get("ansicht") === "karte" ? "karte" : "ueberblick";
+
+// Text in SVG kürzen, damit er in die verfügbare Breite passt
+const mess = document.createElement("canvas").getContext("2d");
+function kuerzen(t, px, font = "12px Outfit, Arial, sans-serif") {
+  mess.font = font;
+  if (mess.measureText(t).width <= px) return t;
+  while (t.length > 3 && mess.measureText(t + "…").width > px) t = t.slice(0, -1);
+  return t.replace(/[\s,]+$/, "") + "…";
+}
+
+// Säulen (nebeneinander), größter Wert hellgrün
+function saeulen(svg, daten, summe) {
+  const W = svg.clientWidth, H = 222, T = 34, B = 46;
+  const max = Math.max(...daten.map(d => d.n), 1);
+  const iMax = daten.findIndex(d => d.n === max);
+  const gw = W / daten.length, bw = Math.min(56, gw * 0.7);
+  const y = v => T + (1 - v / max) * (H - T - B);
+  let s = `<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>`;
+  daten.forEach((d, i) => {
+    const x = i * gw + (gw - bw) / 2, h = y(0) - y(d.n), rr = Math.min(4, bw / 2, h);
+    const c = i === iMax ? "var(--spitze)" : "var(--balken)";
+    if (d.n > 0) s += `<path d="M${x},${y(0)} V${y(d.n) + rr} Q${x},${y(d.n)} ${x + rr},${y(d.n)} H${x + bw - rr} Q${x + bw},${y(d.n)} ${x + bw},${y(d.n) + rr} V${y(0)} Z" fill="${c}"><title>${esc(d.name)}: ${esc(nf.format(d.n))}</title></path>`;
+    const anteil = d.n / summe * 100;
+    const at = anteil >= 10 ? pf(anteil, 0) + " %" : anteil >= 0.1 ? pf(anteil) + " %" : d.n ? "< 0,1 %" : "–";
+    const cx = i * gw + gw / 2;
+    s += `<text class="wert zahl" x="${cx}" y="${y(d.n) - 18}" text-anchor="middle">${esc(gw < 46 ? kurzzahl(d.n) : nf.format(d.n))}</text>`;
+    s += `<text class="anteil zahl" x="${cx}" y="${y(d.n) - 5}" text-anchor="middle">${esc(at)}</text>`;
+    zeilen(d.name, gw - 4).forEach((z, k) => {
+      s += `<text class="name" x="${cx}" y="${H - 18 + k * 14}" text-anchor="middle">${esc(z)}</text>`;
+    });
+  });
+  svg.setAttribute("height", H - 4);
+  svg.innerHTML = s;
+}
+// Beschriftung auf höchstens zwei Zeilen verteilen
+function zeilen(t, px) {
+  mess.font = "12px Outfit, Arial, sans-serif";
+  if (mess.measureText(t).width <= px) return [t];
+  const teile = t.split(/(?<=[\s\/])/);
+  let a = "", i = 0;
+  while (i < teile.length && mess.measureText(a + teile[i]).width <= px) a += teile[i++];
+  if (!a) return [kuerzen(t, px)];
+  return [a.trim(), kuerzen(teile.slice(i).join("").trim(), px)];
+}
+const kurzzahl = n => n >= 10000 ? pf(n / 1000, n >= 100000 ? 0 : 1) + " Tsd." : nf.format(n);
+
+// Waagerechte Balken für die Messstellen, größter Wert hellgrün
+function balkenQuer(svg, daten) {
+  const W = svg.clientWidth, zeile = daten.some(d => d.limit || d.richtung) ? 60 : 44, H = daten.length * zeile - (zeile === 60 ? 10 : 6);
+  const max = Math.max(...daten.map(d => d.n), 1);
+  const wertBreite = 58;
+  let s = "";
+  daten.forEach((d, i) => {
+    const y0 = i * zeile;
+    const bw = Math.max(2, (W - wertBreite) * d.n / max);
+    const c = i === 0 ? "var(--spitze)" : "var(--balken)";
+    const tl = (d.limit ? `Tempo ${d.limit} · ` : "") + (d.richtung ? "Richtung " + d.richtung : "");
+    s += `<text class="name" x="0" y="${y0 + 12}">${esc(kuerzen((i + 1) + ". " + d.name, W - 4))}</text>`;
+    s += `<rect x="0" y="${y0 + 18}" width="${bw}" height="14" rx="3" fill="${c}"><title>${esc(d.name)}${tl ? " (" + esc(tl) + ")" : ""}: ${esc(nf.format(d.n))}</title></rect>`;
+    s += `<text class="wert zahl" x="${bw + 6}" y="${y0 + 30}">${esc(nf.format(d.n))}</text>`;
+    s += `<text x="0" y="${y0 + 45}" font-size="11">${esc(kuerzen(tl, W - 4, "11px Outfit, Arial, sans-serif"))}</text>`;
+  });
+  svg.setAttribute("height", H);
+  svg.innerHTML = s;
+}
+
+// Motorräder sind so selten, dass sie in „Sonstige“ aufgehen
+const motorraeder = v => (v.fahrzeuge.find(f => f.name === "Motorrad") || {n: 0}).n;
+const fahrzeuge = v => [...v.fahrzeuge.filter(f => f.name !== "Motorrad"),
+  {name: "Sonstige", n: v.fahrzeuge_sonstige + motorraeder(v)}];
+
+function zeichnen() {
+  // Reiter und Jahresknöpfe
+  for (const a of ["ueberblick", "karte"]) {
+    $("r_" + a).setAttribute("aria-selected", a === ANSICHT);
+    $("v_" + a).hidden = a !== ANSICHT;
+  }
+  document.querySelectorAll("#jahrliste button").forEach(b => b.setAttribute("aria-pressed", b.dataset.j === J));
+  const i = jahre.indexOf(J);
+  $("zurueck").disabled = i === 0;
+  $("vor").disabled = i === jahre.length - 1;
+  const akt = document.querySelector(`#jahrliste button[data-j="${J}"]`);
+  if (akt) akt.scrollIntoView({block: "nearest", inline: "nearest"});
+  if (ANSICHT === "karte") karteZeigen(); else ueberblick();
+  const q = {...Object.fromEntries(P), jahr: J};
+  if (ANSICHT === "karte") q.ansicht = "karte"; else delete q.ansicht;
+  try { history.replaceState(null, "", "?" + new URLSearchParams(q)); } catch (e) {}
+  hoeheMelden();
+}
+
+function ueberblick() {
+  const v = D.jahre[J], vj = D.jahre[String(+J - 1)];
+  const n = v.tempoverstoesse;
+
+  $("titel").textContent = `${nf.format(n)} Tempoverstöße erfasste die städtische Verkehrsüberwachung ${J}`;
+  const bis10 = v.stufen[0].n / n * 100;
+  let u = "";
+  if (vj) {
+    const p = (n - vj.tempoverstoesse) / vj.tempoverstoesse * 100;
+    u = Math.abs(p) < 0.05 ? `So viele wie ${+J - 1}. ` : `${pf(Math.abs(p))} % ${p < 0 ? "weniger" : "mehr"} als ${+J - 1}. `;
+  }
+  const ab21 = v.stufen.slice(3).reduce((a, b) => a + b.n, 0);
+  u += `In ${pf(bis10, 0)} % der Fälle ging es um höchstens 10 km/h, in ${nf.format(ab21)} Fällen um mehr als 20 km/h.`;
+  $("unter").textContent = u;
+
+  saeulen($("g_stufen"), v.stufen, n);
+  const top = v.messstellen.filter(m => m.kuerzel !== null);
+  const rest = v.messstellen.find(m => m.kuerzel === null);
+  balkenQuer($("g_ms"), top);
+  $("ms_rest").textContent = rest ? `Sonstige: ${nf.format(rest.n)} Fälle (${pf(rest.n / n * 100, 0)} %) an ${nf.format(v.messstellen_anzahl - top.length)} weiteren Messstellen` : "";
+  saeulen($("g_fz"), fahrzeuge(v), n);
+  $("fz_rest").textContent = `Sonstige Fahrzeuge umfassen etwa Zugmaschinen, aber auch Motorräder (${J}: ${nf.format(motorraeder(v))}). ` +
+    `Motorräder sind kaum erfasst: Blitzer fotografieren meist von vorn, wo Motorräder kein Kennzeichen haben.`;
+  saeulen($("g_kz"), v.kennzeichen, n);
+}
+
+// ---------------------------------------------------------------- Karte
+const STUFEN_KARTE = [
+  {bis: 0, c: "#ffffff", t: "keine"},
+  {bis: 999, c: "#D9E9E1", t: "bis 999"},
+  {bis: 2999, c: "#A0C8B4", t: "1.000–2.999"},
+  {bis: 5999, c: "#728481", t: "3.000–5.999"},
+  {bis: 11999, c: "#435B57", t: "6.000–11.999"},
+  {bis: Infinity, c: "#14322D", t: "12.000 und mehr"}];
+const farbe = n => STUFEN_KARTE.find(s => n <= s.bis).c;
+
+function karteZeigen() {
+  const v = D.jahre[J], n = v.tempoverstoesse;
+  const st = Object.entries(v.stadtteile || {}).map(([name, [f, m]]) => ({name, n: f, m}));
+  const ohne = v.ohne_stadtteil || [];
+  const ohneN = ohne.reduce((a, b) => a + b.n, 0);
+  if (st.length) {
+    const [a, b, c] = st;
+    $("titel").textContent = `Die meisten Tempoverstöße erfasste die Stadt ${J} in ${a.name}`;
+    $("unter").textContent = `${nf.format(a.n)} Fälle an ${nf.format(a.m)} Messstellen. Es folgen ${b.name} (${nf.format(b.n)}) und ${c.name} (${nf.format(c.n)}). ` +
+      `${pf(ohneN / n * 100, 0)} % der Fälle stammen von Blitzern, die die Stadt keinem Stadtteil zuordnet.`;
+  }
+  balkenQuer($("g_st"), st.slice(0, 10).map(x => ({name: `${x.name} (${x.m})`, n: x.n})));
+  $("ohne").innerHTML = ohne.map(o => `<li><span>${esc(o.name)}</span><span class="zahl">${esc(nf.format(o.n))}</span></li>`).join("");
+  const alle = st.slice();
+  if (GEO) for (const f of GEO.features) if (!v.stadtteile[f.properties.name]) alle.push({name: f.properties.name, n: 0, m: 0});
+  $("st_tabelle").innerHTML = `<thead><tr><th>Stadtteil</th><th>Tempoverstöße</th><th>Messstellen</th></tr></thead><tbody>` +
+    alle.map(x => `<tr><td>${esc(x.name)}</td><td class="zahl">${esc(nf.format(x.n))}</td><td class="zahl">${esc(nf.format(x.m))}</td></tr>`).join("") + "</tbody>";
+  $("skala").innerHTML = STUFEN_KARTE.map(s => `<span><i style="background:${s.c}"></i>${esc(s.t)}</span>`).join("");
+  if (!GEO) { geoLaden(); return; }
+  karteMalen(v);
+}
+
+function geoLaden() {
+  if (geoLaden.laeuft) return;
+  geoLaden.laeuft = true;
+  fetch(P.get("geo") || "data/stadtteile.json", {cache: "no-cache"})
+    .then(a => { if (!a.ok) throw new Error(a.status); return a.json(); })
+    .then(g => { GEO = g; if (ANSICHT === "karte") karteZeigen(); })
+    .catch(() => { $("karte").insertAdjacentHTML("beforeend", "<p class='hinweis'>Die Karte konnte gerade nicht geladen werden.</p>"); });
+}
+
+function karteMalen(v) {
+  const svg = $("g_karte"), tip = $("tip"), W = svg.clientWidth;
+  if (!W || !window.d3 || !d3.geoPath) {           // Bibliothek noch nicht geladen
+    clearTimeout(karteMalen.warten);
+    karteMalen.warten = setTimeout(() => { if (ANSICHT === "karte") karteMalen(D.jahre[J]); }, 200);
+    return;
+  }
+  const H = Math.round(Math.min(W * 1.05, 620));
+  const proj = d3.geoMercator().fitExtent([[2, 2], [W - 2, H - 2]], GEO);
+  const pfad = d3.geoPath(proj);
+  svg.setAttribute("height", H);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const wert = name => (v.stadtteile[name] || [0, 0]);
+  const top3 = Object.keys(v.stadtteile).slice(0, 3);
+  let s = GEO.features.map((f, i) => {
+    const [n] = wert(f.properties.name);
+    return `<path class="st" data-i="${i}" d="${pfad(f)}" fill="${farbe(n)}"${n ? "" : ' style="stroke:var(--moos20)"'}></path>`;
+  }).join("");
+  for (const name of top3) {
+    const f = GEO.features.find(x => x.properties.name === name);
+    if (!f) continue;
+    const [x, y] = pfad.centroid(f);
+    s += `<text class="lbl" x="${x}" y="${y + 4}" text-anchor="middle">${esc(name)}</text>`;
+  }
+  svg.innerHTML = s;
+  const zeige = (e, ziel) => {
+    const i = ziel && ziel.dataset ? ziel.dataset.i : undefined;
+    svg.querySelectorAll("path.aktiv").forEach(p => p.classList.remove("aktiv"));
+    if (i === undefined) { tip.style.opacity = 0; return; }
+    ziel.classList.add("aktiv");
+    const f = GEO.features[+i], [n, m] = wert(f.properties.name);
+    tip.innerHTML = `<b>${esc(f.properties.name)}</b><br>${n ? esc(nf.format(n)) + " Tempoverstöße" + (m ? ` an ${esc(nf.format(m))} Messstelle${m === 1 ? "" : "n"}` : "") : "keine Tempoverstöße erfasst"}<br><span style="opacity:.8">Stadtbezirk ${esc(f.properties.stbezirk)}</span>`;
+    tip.style.opacity = 1;
+    const r = $("karte").getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    tip.style.left = Math.max(0, Math.min(x + 12, r.width - tip.offsetWidth)) + "px";
+    tip.style.top = Math.max(0, y - tip.offsetHeight - 12) + "px";
+  };
+  svg.onpointermove = e => zeige(e, e.target.closest("path.st"));
+  svg.onclick = e => zeige(e, e.target.closest("path.st"));
+  svg.onpointerleave = e => { if (e.pointerType === "mouse") zeige(e, null); };
+}
+
+function tabelle() {
+  const zeilen = [["Tempoverstöße", j => D.jahre[j].tempoverstoesse]];
+  D.jahre[jahre[0]].stufen.forEach((s, k) => zeilen.push([s.name + " km/h", j => D.jahre[j].stufen[k].n]));
+  fahrzeuge(D.jahre[jahre[0]]).forEach((s, k) => zeilen.push([s.name, j => fahrzeuge(D.jahre[j])[k].n]));
+  D.jahre[jahre[0]].kennzeichen.forEach((s, k) => zeilen.push(["Kennzeichen " + s.name, j => D.jahre[j].kennzeichen[k].n]));
+  const js = jahre.slice().reverse();
+  $("tabelle").innerHTML = `<thead><tr><th></th>${js.map(j => `<th>${esc(j)}</th>`).join("")}</tr></thead><tbody>` +
+    zeilen.map(([t, f]) => `<tr><td>${esc(t)}</td>${js.map(j => `<td class="zahl">${esc(nf.format(f(j)))}</td>`).join("")}</tr>`).join("") + "</tbody>";
+}
+
+function start(daten) {
+  D = daten;
+  jahre = Object.keys(D.jahre).sort();
+  J = jahre.includes(P.get("jahr")) ? P.get("jahr") : jahre[jahre.length - 1];
+  $("jahrliste").innerHTML = jahre.map(j => `<button data-j="${esc(j)}" aria-pressed="false">${esc(j)}</button>`).join("");
+  $("jahrliste").onclick = e => { const b = e.target.closest("button"); if (b) { J = b.dataset.j; zeichnen(); } };
+  $("zurueck").onclick = () => { J = jahre[Math.max(0, jahre.indexOf(J) - 1)]; zeichnen(); };
+  $("vor").onclick = () => { J = jahre[Math.min(jahre.length - 1, jahre.indexOf(J) + 1)]; zeichnen(); };
+  $("r_ueberblick").onclick = () => { ANSICHT = "ueberblick"; zeichnen(); };
+  $("r_karte").onclick = () => { ANSICHT = "karte"; zeichnen(); };
+  tabelle();
+  $("fuss").innerHTML = `Quelle: <a href="https://www.offenedaten-koeln.de/dataset/geschwindigkeitsueberwachung-koeln-${esc(jahre[jahre.length - 1])}" target="_blank" rel="noopener">${esc(D.quelle)}</a>. ` +
+    `Gezählt sind erfasste Verstöße der städtischen Geschwindigkeitsüberwachung, nicht Bußgeldbescheide; Messungen der Polizei und Rotlichtverstöße fehlen. ` +
+    `Messstellen und Stadtteile laut Standorttabellen der Stadt (für 2023 gelten die von 2024). Den Blitzer an der A 3 (km 0,85, Anschlussstelle Königsforst) hat der Köln Monitor anhand der Kilometrierung Brück zugeordnet. Stadtteilgrenzen: Offene Daten Köln. Auswertung und Gruppierung: Köln Monitor.`;
+  let breite = 0;
+  const ro = new ResizeObserver(() => { const b = document.querySelector(".w").clientWidth; if (b !== breite) { breite = b; zeichnen(); } });
+  ro.observe(document.querySelector(".w"));
+}
+
+fetch(QUELLE, {cache: "no-cache"})
+  .then(a => { if (!a.ok) throw new Error(a.status); return a.json(); })
+  .then(start)
+  .catch(() => {
+    $("unter").textContent = "Die Daten konnten gerade nicht geladen werden. Bitte später erneut versuchen.";
+    hoeheMelden();
+  });
+}
+</script>
+</body>
+</html>

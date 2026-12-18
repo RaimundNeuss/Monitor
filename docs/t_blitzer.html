@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Köln Monitor: Blitzer & Co (Teaser)</title>
+<script async src="https://cdn.jsdelivr.net/npm/@iframe-resizer/child@5.5.9"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--moos:#14322D;--hell:#A0C8B4}
+*{box-sizing:border-box;margin:0}
+html,body{background:transparent}
+body{font-family:'Outfit',Arial,sans-serif}
+.rahmen{container-type:inline-size;width:100%;max-width:420px}
+a.kachel{display:flex;flex-direction:column;aspect-ratio:1/1;width:100%;padding:8cqi;
+ background:var(--moos);color:#fff;text-decoration:none;transition:background .15s,color .15s}
+a.kachel:hover,a.kachel:focus-visible{background:var(--hell);color:var(--moos);outline:none}
+.thema{font-weight:600;font-size:7cqi;line-height:1.2}
+.zahl{font-weight:600;font-size:19cqi;line-height:1;margin-top:auto;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.text{font-size:6cqi;line-height:1.3;margin-top:3cqi}
+.pfeil{align-self:flex-end;font-size:10cqi;line-height:1;margin-top:4cqi}
+@media (prefers-reduced-motion:reduce){a.kachel{transition:none}}
+</style>
+</head>
+<body>
+<div class="rahmen">
+<a class="kachel" id="k" href="blitzer.html" target="_top">
+  <span class="thema">Blitzer &amp; Co</span>
+  <span class="zahl" id="z">…</span>
+  <span class="text" id="t">Tempoverstöße erfasste die städtische Verkehrsüberwachung</span>
+  <span class="pfeil" aria-hidden="true">→</span>
+</a>
+</div>
+<script>
+{
+const P = new URLSearchParams(location.search);
+const ziel = P.get("ziel");
+if (ziel && /^https:\/\//.test(ziel)) document.getElementById("k").href = ziel;
+else document.getElementById("k").href = new URL("blitzer.html", location.href).href;
+fetch(P.get("daten") || "data/blitzer.json", {cache: "no-cache"})
+  .then(a => { if (!a.ok) throw new Error(a.status); return a.json(); })
+  .then(D => {
+    const J = Object.keys(D.jahre).sort().pop();
+    document.getElementById("z").textContent = new Intl.NumberFormat("de-DE").format(D.jahre[J].tempoverstoesse);
+    document.getElementById("t").textContent = `Tempoverstöße erfasste die städtische Verkehrsüberwachung ${J}`;
+    document.getElementById("k").setAttribute("aria-label", `Blitzer & Co: ${document.getElementById("z").textContent} Tempoverstöße ${J}. Zur Grafik`);
+  })
+  .catch(() => { document.getElementById("z").textContent = "–"; });
+}
+</script>
+</body>
+</html>
