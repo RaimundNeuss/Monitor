@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--moos:#14322D;--moos80:#435B57;--moos20:#D0D6D5;--hell:#A0C8B4;--hell20:#ECF4F0;--orange:#FF5A3C}
+:root{color-scheme:light;--moos:#14322D;--moos80:#435B57;--moos20:#D0D6D5;--hell:#A0C8B4;--hell20:#ECF4F0;--orange:#FF5A3C;--flieder:#BEAAE6}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:#fff}
 body{font-family:'Outfit',Arial,sans-serif;color:var(--moos);line-height:1.45;padding:20px 16px 24px}
@@ -92,7 +92,7 @@ figcaption{font-size:.85rem;color:var(--moos80);text-align:center;margin-top:6px
   <p><strong>Entfernung:</strong> Gemessen wird die Luftlinie auf der Erdoberfläche, nicht der Weg über Straßen.</p>
   <p><strong>Richtung:</strong> Angegeben ist die Richtung, in die du dich am Start wenden musst, bezogen auf geografisch Nord. Ein Kompass zeigt in Deutschland rund 3 bis 4 Grad weiter östlich. Auf langen Strecken ändert sich die Richtung unterwegs: Der kürzeste Weg von New York nach Köln führt zunächst nach Nordosten über den Atlantik, nicht nach Osten.</p>
   <p><strong>Karte:</strong> Köln liegt in der Mitte. Die Karte gibt Richtung und Entfernung von jedem Punkt zur Mitte unverzerrt wieder, Umrisse am Rand dagegen verzerrt.</p>
-  <p><strong>Quellen:</strong> Stadtgrenze: Stadt Köln, Offene Daten. Lage des Dachreiters: Stadt Köln (50° 56′ 29″ N, 6° 57′ 30″ O). Weltkarte: Natural Earth. Den Rhein haben wir aus den Grenzen der Stadtteile abgeleitet, die Linie zeigt also seine ungefähre Mitte.</p>
+  <p><strong>Quellen:</strong> Stadtgrenze: Stadt Köln, Offene Daten. Lage des Dachreiters: Stadt Köln (50° 56′ 29″ N, 6° 57′ 30″ O). Weltkarte: Natural Earth.</p>
 </section>
 </div>
 
@@ -234,7 +234,7 @@ function karte() {
   if (!weit) {
     if (TEILE) el("path", { d: pfad({ type: "FeatureCollection", features: TEILE.features }) || "", fill: "none", stroke: "var(--moos20)", "stroke-width": 0.8 });
     if (RHEIN) {
-      el("path", { d: pfad(RHEIN) || "", fill: "none", stroke: "var(--hell)", "stroke-width": Math.max(3, 0.4 * pxKm), "stroke-linecap": "round", "stroke-linejoin": "round" });
+      el("path", { d: pfad(RHEIN) || "", fill: "none", stroke: "var(--flieder)", "stroke-width": Math.max(7, 0.5 * pxKm), "stroke-linecap": "round", "stroke-linejoin": "round" });
       const pr = proj(RHEIN.coordinates[Math.round(RHEIN.coordinates.length * 0.2)]);
       if (pr) { const e = el("text", { x: pr[0] + 8, y: pr[1] - 6, style: "font-weight:400;font-style:italic" }); e.textContent = "Rhein"; }
     }
