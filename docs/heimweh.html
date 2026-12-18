@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Köln Monitor: Heimweh nach Köln</title>
+<meta name="claude:search" content="Widget des Köln Monitors: Es zeigt, wie weit es vom eigenen Standort bis zum Dachreiter des Kölner Doms und bis zum Flächenschwerpunkt der Stadt ist. Dazu kommen Himmelsrichtung, Gehzeit auf schnurgeradem Weg und eine runde Karte mit Köln in der Mitte. Moosgrün auf Weiß, Linie in Orange.">
+<!-- Höhenanpassung im We.Publish-Embed: iframe-resizer (GPL v3), https://iframe-resizer.com -->
+<script async src="https://cdn.jsdelivr.net/npm/@iframe-resizer/child@5.5.9"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--moos:#14322D;--moos80:#435B57;--moos20:#D0D6D5;--hell:#A0C8B4;--hell20:#ECF4F0;--orange:#FF5A3C}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#fff}
+body{font-family:'Outfit',Arial,sans-serif;color:var(--moos);line-height:1.45;padding:20px 16px 24px}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-weight:600;font-size:1.5rem;line-height:1.2;margin:0 0 4px}
+.lead{color:var(--moos80);margin:0 0 18px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Heimweh nach Köln?</h1>
+<p class="lead">So weit ist es von dir bis zum Dachreiter des Doms – und bis zum eigentlichen geografischen Mittelpunkt der Stadt.</p>
+
+<style>
+.steuer{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:8px}
+button,select{font:inherit;font-size:16px;min-height:44px;border-radius:2px}
+button{background:var(--moos);color:#fff;border:0;padding:0 18px;font-weight:600;cursor:pointer}
+button:hover,button:focus-visible{background:var(--hell);color:var(--moos)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--moos);outline-offset:2px}
+select{border:1px solid var(--moos80);background:#fff;color:var(--moos);padding:0 10px}
+.status{font-size:.9rem;color:var(--moos80);margin:0 0 16px;min-height:1.3em}
+.status a{color:var(--moos)}
+</style>
+<div class="steuer">
+  <button type="button" id="ortung">Meinen Standort verwenden</button>
+  <label for="beispiel" class="status" style="margin:0">oder</label>
+  <select id="beispiel" aria-label="Beispielort wählen">
+    <option value="">Beispielort wählen …</option>
+  </select>
+</div>
+<p class="status" id="status" aria-live="polite">Dein Standort bleibt in deinem Browser. Er wird weder gespeichert noch übertragen.</p>
+
+<style>
+.zahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 22px;margin:0 0 18px}
+.k{border-top:2px solid var(--moos);padding-top:8px}
+.k .l{font-size:.9rem;color:var(--moos80)}
+.k .w{font-weight:600;font-size:clamp(1.7rem,6vw,2.3rem);line-height:1.1;font-variant-numeric:tabular-nums}
+.k .z{font-size:.9rem;color:var(--moos80)}
+.richtung{display:flex;gap:12px;align-items:center}
+.richtung svg{flex:none;width:64px;height:64px}
+</style>
+<div class="zahlen" id="zahlen" hidden>
+  <div class="k"><div class="l">bis zum Dachreiter des Doms</div><div class="w" id="dDom"></div><div class="z">Luftlinie</div></div>
+  <div class="k"><div class="l">bis zum Mittelpunkt der Stadt</div><div class="w" id="dMitte"></div><div class="z" id="dVergleich"></div></div>
+  <div class="k"><div class="l">Blickrichtung zum Dom</div>
+    <div class="richtung">
+      <svg viewBox="-32 -32 64 64" aria-hidden="true">
+        <circle r="29" fill="#fff" stroke="var(--moos20)" stroke-width="2"/>
+        <text y="-17" text-anchor="middle" font-size="10" font-weight="600" fill="var(--moos80)">N</text>
+        <g id="nadel"><path d="M0,-24 L6,4 L0,0 L-6,4Z" fill="var(--orange)"/><circle r="3" fill="var(--moos)"/></g>
+      </svg>
+      <div><div class="w" id="rWort" style="font-size:clamp(1.2rem,4.5vw,1.6rem)"></div><div class="z" id="rGrad"></div></div>
+    </div>
+  </div>
+  <div class="k"><div class="l">zu Fuß nach Köln, schnurgerade</div><div class="w" id="dFuss"></div><div class="z" id="dFussZ">bei 5 km/h</div></div>
+</div>
+
+<style>
+figure{margin:0 0 18px}
+#karte{display:block;width:100%;max-width:560px;margin:0 auto;aspect-ratio:1/1;height:auto}
+#karte text{font-family:'Outfit',Arial,sans-serif;font-size:13px;font-weight:600;fill:var(--moos);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+figcaption{font-size:.85rem;color:var(--moos80);text-align:center;margin-top:6px}
+</style>
+<figure>
+  <svg id="karte" viewBox="0 0 560 560" role="img" aria-label="Karte mit Köln in der Mitte"></svg>
+  <figcaption id="kartenText">Köln mit dem Dom und dem Mittelpunkt der Stadt in Deutz</figcaption>
+</figure>
+
+<style>
+.anmerkung{padding:16px 18px;background:var(--hell20);border-left:4px solid var(--moos);font-size:.9rem}
+.anmerkung h2{font-size:1rem;font-weight:600;margin:0 0 6px}
+.anmerkung p{margin:0 0 8px}.anmerkung p:last-child{margin-bottom:0}
+</style>
+<section class="anmerkung" aria-labelledby="anm">
+  <h2 id="anm">So haben wir gerechnet</h2>
+  <p><strong>Mittelpunkt:</strong> Als geografischer Mittelpunkt Kölns gilt oft der Dachreiter des Doms. Der Dom steht in Altstadt/Nord. Der Flächenschwerpunkt des Stadtgebiets liegt aber auf der anderen Rheinseite im Stadtteil Deutz, rund 1,2 Kilometer ost-nordöstlich vom Dom. An diesem Punkt könnte man eine Pappe in Form des Stadtgebiets auf einer Nadelspitze balancieren. Berechnet haben wir ihn aus der amtlichen Stadtgrenze.</p>
+  <p><strong>Entfernung:</strong> Gemessen wird die Luftlinie auf der Erdoberfläche, nicht der Weg über Straßen.</p>
+  <p><strong>Richtung:</strong> Angegeben ist die Richtung, in die du dich am Start wenden musst, bezogen auf geografisch Nord. Ein Kompass zeigt in Deutschland rund 3 bis 4 Grad weiter östlich. Auf langen Strecken ändert sich die Richtung unterwegs: Der kürzeste Weg von New York nach Köln führt zunächst nach Nordosten über den Atlantik, nicht nach Osten.</p>
+  <p><strong>Karte:</strong> Köln liegt in der Mitte. Die Karte gibt Richtung und Entfernung von jedem Punkt zur Mitte unverzerrt wieder, Umrisse am Rand dagegen verzerrt.</p>
+  <p><strong>Quellen:</strong> Stadtgrenze: Stadt Köln, Offene Daten. Lage des Dachreiters: Stadt Köln (50° 56′ 29″ N, 6° 57′ 30″ O). Weltkarte: Natural Earth. Den Rhein haben wir aus den Grenzen der Stadtteile abgeleitet, die Linie zeigt also seine ungefähre Mitte.</p>
+</section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script>
+{
+const P = new URLSearchParams(location.search);
+const DOM = [6 + 57 / 60 + 30 / 3600, 50 + 56 / 60 + 29 / 3600];   // [Länge, Breite], Dachreiter laut Stadt Köln
+let MITTE = [6.973811, 50.945585];                                     // wird aus der Datei überschrieben
+let UMRISS = null, RHEIN = null, TEILE = null, WELT = null, ICH = null;
+
+const BEISPIELE = [
+  ["Bonn, Marktplatz", 7.0982, 50.7374], ["Düsseldorf, Rathaus", 6.7716, 51.2263],
+  ["Berlin, Brandenburger Tor", 13.3777, 52.5163], ["Hamburg, Rathaus", 9.9920, 53.5503],
+  ["München, Marienplatz", 11.5755, 48.1374], ["Palma de Mallorca, Kathedrale", 2.6484, 39.5675],
+  ["London, Big Ben", -0.1246, 51.5007], ["New York, Times Square", -73.9855, 40.7580],
+  ["Sydney, Opernhaus", 151.2153, -33.8568]
+];
+const sel = document.getElementById("beispiel");
+BEISPIELE.forEach((b, i) => { const o = document.createElement("option"); o.value = i; o.textContent = b[0]; sel.append(o); });
+
+// Entfernung und Startrichtung auf dem WGS84-Ellipsoid (Vincenty), Ersatz: Kugel
+function vincenty(lon1, lat1, lon2, lat2) {
+  const a = 6378137, f = 1 / 298.257223563, b = a * (1 - f), r = Math.PI / 180;
+  const L = (lon2 - lon1) * r, U1 = Math.atan((1 - f) * Math.tan(lat1 * r)), U2 = Math.atan((1 - f) * Math.tan(lat2 * r));
+  const sU1 = Math.sin(U1), cU1 = Math.cos(U1), sU2 = Math.sin(U2), cU2 = Math.cos(U2);
+  let l = L, lp, sS, cS, s, sA, c2A, c2M, i = 0;
+  do {
+    const sl = Math.sin(l), cl = Math.cos(l);
+    sS = Math.hypot(cU2 * sl, cU1 * sU2 - sU1 * cU2 * cl);
+    if (sS === 0) return { m: 0, az: 0 };
+    cS = sU1 * sU2 + cU1 * cU2 * cl; s = Math.atan2(sS, cS);
+    sA = cU1 * cU2 * sl / sS; c2A = 1 - sA * sA;
+    c2M = c2A ? cS - 2 * sU1 * sU2 / c2A : 0;
+    const C = f / 16 * c2A * (4 + f * (4 - 3 * c2A));
+    lp = l; l = L + (1 - C) * f * sA * (s + C * sS * (c2M + C * cS * (-1 + 2 * c2M * c2M)));
+  } while (Math.abs(l - lp) > 1e-12 && ++i < 200);
+  if (i >= 200) return kugel(lon1, lat1, lon2, lat2);
+  const u2 = c2A * (a * a - b * b) / (b * b), A = 1 + u2 / 16384 * (4096 + u2 * (-768 + u2 * (320 - 175 * u2))),
+    B = u2 / 1024 * (256 + u2 * (-128 + u2 * (74 - 47 * u2))),
+    dS = B * sS * (c2M + B / 4 * (cS * (-1 + 2 * c2M * c2M) - B / 6 * c2M * (-3 + 4 * sS * sS) * (-3 + 4 * c2M * c2M)));
+  const az = Math.atan2(cU2 * Math.sin(l), cU1 * sU2 - sU1 * cU2 * Math.cos(l)) / r;
+  return { m: b * A * (s - dS), az: (az + 360) % 360 };
+}
+function kugel(lon1, lat1, lon2, lat2) {
+  const r = Math.PI / 180, p1 = lat1 * r, p2 = lat2 * r, dl = (lon2 - lon1) * r;
+  const h = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+  const az = Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) / r;
+  return { m: 2 * 6371008.8 * Math.asin(Math.sqrt(h)), az: (az + 360) % 360 };
+}
+
+const RICHTUNG = ["Norden", "Nordnordost", "Nordost", "Ostnordost", "Osten", "Ostsüdost", "Südost", "Südsüdost",
+  "Süden", "Südsüdwest", "Südwest", "Westsüdwest", "Westen", "Westnordwest", "Nordwest", "Nordnordwest"];
+const fmt = (n, d = 0) => n.toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
+function strecke(m) {
+  if (m < 1000) return fmt(Math.round(m / 10) * 10) + "\u202Fm";
+  if (m < 100000) return fmt(m / 1000, 1) + "\u202Fkm";
+  return fmt(Math.round(m / 1000)) + "\u202Fkm";
+}
+function fussweg(m) {
+  const h = m / 5000;
+  if (m < 30) return ["Du bist schon da", "Schau nach oben"];
+  if (h < 1) { const n = Math.max(1, Math.round(h * 60)); return [n + (n === 1 ? " Minute" : " Minuten"), "bei 5 km/h"]; }
+  if (h < 24) { const x = Math.round(h * 2) / 2;
+    return ["rund " + Math.floor(x) + (x % 1 ? "½" : "") + (x === 1 ? " Stunde" : " Stunden"), "bei 5 km/h"]; }
+  return ["rund " + fmt(Math.ceil(h / 8)) + " Tage", "bei 5 km/h und 8 Stunden Gehen am Tag"];
+}
+
+const $ = id => document.getElementById(id);
+function status(t, html) { if (html) $("status").innerHTML = t; else $("status").textContent = t; }
+
+function stadtteil(lon, lat) {
+  if (!TEILE || !window.d3) return null;
+  const f = TEILE.features.find(f => d3.geoContains(f, [lon, lat]));
+  return f ? f.properties : null;
+}
+
+function rechnen(lon, lat, name, genau) {
+  ICH = { lon, lat, name };
+  const st = stadtteil(lon, lat);
+  const dom = vincenty(lon, lat, DOM[0], DOM[1]), mitte = vincenty(lon, lat, MITTE[0], MITTE[1]);
+  $("dDom").textContent = dom.m < 30 ? "unter 30\u202Fm" : strecke(dom.m);
+  $("dMitte").textContent = strecke(mitte.m);
+  const diff = dom.m - mitte.m;
+  $("dVergleich").textContent = Math.abs(diff) < 50 ? "praktisch gleich weit wie der Dom"
+    : strecke(Math.abs(diff)) + (diff > 0 ? " näher als der Dom" : " weiter als der Dom");
+  if (dom.m < 30) {
+    $("rWort").textContent = "Du stehst am Dom"; $("rGrad").textContent = "";
+    $("nadel").style.display = "none";
+  } else {
+    $("rWort").textContent = RICHTUNG[Math.round(dom.az / 22.5) % 16];
+    $("rGrad").textContent = fmt(Math.round(dom.az)) + " Grad von Nord";
+    $("nadel").style.display = ""; $("nadel").setAttribute("transform", "rotate(" + dom.az.toFixed(1) + ")");
+  }
+  const [fw, fz] = fussweg(dom.m); $("dFuss").textContent = fw; $("dFussZ").textContent = fz;
+  $("zahlen").hidden = false;
+  status((name ? name + ". " : "") + (st ? "Du bist in Köln-" + st.name + " (Stadtbezirk " + st.stbezirk + ", " + st.ufer + "rheinisch). " : "") + (genau && genau > 1000 ? "Dein Standort ist nur auf etwa " + strecke(genau) + " genau bestimmt. " : "") +
+    "Dein Standort bleibt in deinem Browser und wird weder gespeichert noch übertragen.");
+  karte();
+}
+
+$("ortung").addEventListener("click", () => {
+  sel.value = "";
+  if (!navigator.geolocation) { status("Dein Browser kann keinen Standort bestimmen. Wähle einen Beispielort."); return; }
+  status("Standort wird bestimmt …");
+  navigator.geolocation.getCurrentPosition(
+    p => rechnen(p.coords.longitude, p.coords.latitude, "", p.coords.accuracy),
+    e => {
+      const neu = '<a href="' + location.href.replace(/"/g, "&quot;") + '" target="_blank" rel="noopener">Widget im eigenen Fenster öffnen</a>';
+      if (e.code === 1) status("Der Standort ist nicht freigegeben. Vielleicht hast du abgelehnt, oder die Seite darf in dieser Einbettung nicht fragen. " + neu + " oder einen Beispielort wählen.", true);
+      else status("Der Standort ließ sich gerade nicht bestimmen. Versuche es noch einmal oder wähle einen Beispielort.");
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 300000 });
+});
+sel.addEventListener("change", () => { if (sel.value === "") return; const b = BEISPIELE[+sel.value]; rechnen(b[1], b[2], b[0]); });
+
+// Karte: mittabstandstreue Azimutalprojektion mit dem Dom in der Mitte
+function karte() {
+  if (!window.d3 || !d3.geoAzimuthalEquidistant || !UMRISS) return;
+  const svg = $("karte"), W = 560, R = W / 2 - 14, NS = "http://www.w3.org/2000/svg";
+  const KOELN_RAD = 19000 / 6371008.8;   // Stadtgebiet passt in rund 19 km um den Dom
+  let rad = KOELN_RAD;
+  if (ICH) { const d = d3.geoDistance(DOM, [ICH.lon, ICH.lat]); rad = Math.max(rad, d * (d < 0.8 ? 1.25 : 1.1)); }
+  rad = Math.min(rad, Math.PI * 0.999);
+  const proj = d3.geoAzimuthalEquidistant().rotate([-DOM[0], -DOM[1]]).clipAngle(rad * 180 / Math.PI)
+    .scale(R / rad).translate([W / 2, W / 2]).precision(0.2);
+  const pfad = d3.geoPath(proj);
+  const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); svg.append(e); return e; };
+  svg.replaceChildren();
+  el("circle", { cx: W / 2, cy: W / 2, r: R, fill: "#fff", stroke: "var(--moos20)", "stroke-width": 2 });
+  const weit = rad > KOELN_RAD * 1.01;
+  if (WELT && weit) {
+    el("path", { d: pfad(WELT.land) || "", fill: "var(--hell20)", stroke: "none" });
+    el("path", { d: pfad(WELT.grenzen) || "", fill: "none", stroke: "var(--moos20)", "stroke-width": 1 });
+  }
+  el("path", { d: pfad(UMRISS) || "", fill: weit ? "var(--hell)" : "var(--hell20)", stroke: "none" });
+  const pxKm = R / (rad * 6371.0088);
+  if (!weit) {
+    if (TEILE) el("path", { d: pfad({ type: "FeatureCollection", features: TEILE.features }) || "", fill: "none", stroke: "var(--moos20)", "stroke-width": 0.8 });
+    if (RHEIN) {
+      el("path", { d: pfad(RHEIN) || "", fill: "none", stroke: "var(--hell)", "stroke-width": Math.max(3, 0.4 * pxKm), "stroke-linecap": "round", "stroke-linejoin": "round" });
+      const pr = proj(RHEIN.coordinates[Math.round(RHEIN.coordinates.length * 0.2)]);
+      if (pr) { const e = el("text", { x: pr[0] + 8, y: pr[1] - 6, style: "font-weight:400;font-style:italic" }); e.textContent = "Rhein"; }
+    }
+  }
+  el("path", { d: pfad(UMRISS) || "", fill: "none", stroke: "var(--moos)", "stroke-width": weit ? 0.8 : 1.5, "stroke-linejoin": "round" });
+  if (ICH) el("path", { d: pfad({ type: "LineString", coordinates: [[ICH.lon, ICH.lat], DOM] }) || "", fill: "none", stroke: "var(--orange)", "stroke-width": 3, "stroke-linecap": "round" });
+  const pDom = proj(DOM), pMit = proj(MITTE), nah = Math.hypot(pDom[0] - pMit[0], pDom[1] - pMit[1]) < 12;
+  const punkt = (p, r, fill, stroke) => el("circle", { cx: p[0], cy: p[1], r, fill, stroke, "stroke-width": 2 });
+  const schrift = (p, t, dx, dy, anchor) => { const e = el("text", { x: p[0] + dx, y: p[1] + dy, "text-anchor": anchor || "start" }); e.textContent = t; };
+  if (!nah) { punkt(pMit, 6, "#fff", "var(--moos)"); schrift(pMit, "Mittelpunkt", 10, 18); }
+  const pI = ICH ? proj([ICH.lon, ICH.lat]) : null;
+  const domLinks = pI && pI[0] < pDom[0] && Math.hypot(pI[0] - pDom[0], pI[1] - pDom[1]) < 70;
+  punkt(pDom, 6, "var(--moos)", "#fff");
+  if (domLinks) schrift(pDom, nah ? "Köln" : "Dom", 0, pI[1] < pDom[1] ? 22 : -12, "middle");
+  else schrift(pDom, nah ? "Köln" : "Dom", -10, -10, "end");
+  if (ICH) {
+    const pIch = proj([ICH.lon, ICH.lat]);
+    if (pIch) {
+      punkt(pIch, 7, "var(--orange)", "#fff");
+      const dicht = Math.hypot(pIch[0] - pDom[0], pIch[1] - pDom[1]) < 70;
+      if (dicht) schrift(pIch, "Du", 0, pIch[1] > pDom[1] ? 22 : -12, "middle");
+      else schrift(pIch, "Du", pIch[0] < W / 2 ? -12 : 12, 5, pIch[0] < W / 2 ? "end" : "start");
+    }
+  }
+  const km = rad * 6371.0088;
+  $("kartenText").textContent = weit
+    ? "Köln in der Mitte, Kartenrand rund " + fmt(Math.round(km / (km > 1000 ? 100 : 10)) * (km > 1000 ? 100 : 10)) + " km entfernt. Die orange Linie ist der kürzeste Weg."
+    : "Köln mit dem Dom und dem Mittelpunkt der Stadt in Deutz" + (ICH ? ". Die orange Linie ist der schnurgerade Weg zum Dom." : "");
+}
+
+Promise.all([
+  fetch("data/koeln_umriss.json").then(a => a.json()),
+  fetch("data/welt.json").then(a => a.json()).catch(() => null),
+  fetch("data/stadtteile.json").then(a => a.json()).catch(() => null)
+]).then(([k, w, t]) => {
+  UMRISS = k.umriss; MITTE = k.schwerpunkt; RHEIN = k.rhein || null; WELT = w; TEILE = t;
+  karte();
+  const o = (P.get("ort") || "").split(",").map(Number);   // Test: ?ort=Breite,Länge
+  if (o.length === 2 && o.every(isFinite)) rechnen(o[1], o[0], "Testort");
+}).catch(() => { $("kartenText").textContent = "Die Karte ließ sich nicht laden."; });
+}
+</script>
+</body>
+</html>
