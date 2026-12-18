@@ -394,7 +394,7 @@ function start(daten) {
   $("r_karte").onclick = () => { ANSICHT = "karte"; zeichnen(); };
   tabelle();
   $("fuss").innerHTML = `Quelle: <a href="https://www.offenedaten-koeln.de/dataset/geschwindigkeitsueberwachung-koeln-${esc(jahre[jahre.length - 1])}" target="_blank" rel="noopener">${esc(D.quelle)}</a>. ` +
-    `Gezählt sind erfasste Verstöße der städtischen Geschwindigkeitsüberwachung, nicht Bußgeldbescheide; Messungen der Polizei und Rotlichtverstöße fehlen. ` +
+    `Gezählt sind erfasste Verstöße der städtischen Geschwindigkeitsüberwachung, nicht Bußgeldbescheide; Messungen der Polizei und Rotlichtverstöße fehlen. An Kreuzungsanlagen zählen nur Fälle mit Überschreitung bei Tempo 50 oder 70 als Tempoverstoß. ` +
     `Messstellen und Stadtteile laut Standorttabellen der Stadt (für 2023 gelten die von 2024). Den Blitzer an der A 3 (km 0,85, Anschlussstelle Königsforst) hat der Köln Monitor anhand der Kilometrierung Brück zugeordnet. Stadtteilgrenzen: Offene Daten Köln. Auswertung und Gruppierung: Köln Monitor.`;
   let breite = 0;
   const ro = new ResizeObserver(() => { const b = document.querySelector(".w").clientWidth; if (b !== breite) { breite = b; zeichnen(); } });

@@ -171,14 +171,51 @@ def stadtteil(info, tab):
     o = re.sub(r'^köln[-\s]*', '', info['ort'], flags=re.I)
     if o.upper().startswith('BAB') or re.match(r'A ?\d+\b', o) and 'km' in o:
         return 'Autobahn'
-    return tab.get(_n(o))
+    st = tab.get(_n(o))
+    if st:
+        return st
+    # Stadtteil als Zusatz am Ende der Straßenangabe, z. B. „in Höhe Haus Nr.17, Stammheim“
+    m = re.search(r',\s*(?:Köln-)?([A-ZÄÖÜ][^,]*?)\s*$', info['strasse'])
+    return tab.get(_n(m.group(1))) if m else None
+
+
+def kreuzungen_ergaenzen(tab):
+    """Die Kreuzungsanlagen stehen in den Tabellen seit 2023 unter 71xx, in den Falldaten
+    aber unter 70xx (7018 ↔ 7118 Riehler Straße usw.). Fehlende 70xx-Kürzel übernehmen
+    den Eintrag von 71xx."""
+    for k in list(tab):
+        if len(k) == 4 and k.startswith('71'):
+            tab.setdefault(str(int(k) - 100), tab[k])
+    return tab
 
 
 # ---------------------------------------------------------------- Auswerten
-def ist_rotlicht(dienst, standort, rot_kuerzel):
+def ist_kreuzungsanlage(dienst, standort, rot_kuerzel):
+    """Anlagen an Kreuzungen (Dienststelle K-…; 2017 ohne Dienststelle: Kürzel der k-loc-Tabellen).
+    Sie erfassen Rotlicht- und Tempoverstöße."""
     if dienst.startswith('K'):
         return True
     return dienst == '' and standort in rot_kuerzel
+
+
+def limit_zurueckgerechnet(geschwindigkeit, ueberschreitung):
+    """Tempolimit = gemessen − Überschreitung − Toleranz (3 km/h bis 100 km/h, darüber 3 %, aufgerundet)."""
+    try:
+        g = int(geschwindigkeit)
+    except ValueError:
+        return None
+    tol = 3 if g <= 100 else -(-g * 3 // 100)
+    return g - ueberschreitung - tol
+
+
+def ist_rotlicht(dienst, standort, ueberschreitung, geschwindigkeit, rot_kuerzel):
+    """An Kreuzungsanlagen zählt eine Zeile als Tempofall, wenn es eine Überschreitung gibt und
+    das zurückgerechnete Limit 50 oder 70 km/h beträgt (wie die Auswertung der Daten-WG,
+    datenwgknowledgekitchen.com). Alle übrigen Zeilen dort gelten als Rotlicht. Die Stadt
+    dokumentiert das nicht; die Regel folgt dem Verhalten der Daten."""
+    if not ist_kreuzungsanlage(dienst, standort, rot_kuerzel):
+        return False
+    return not (ueberschreitung > 0 and limit_zurueckgerechnet(geschwindigkeit, ueberschreitung) in (50, 70))
 
 
 def kennzeichen_gruppe(k, deutsch):
@@ -226,7 +263,7 @@ def auswerten(vorgaenge, orte, deutsch, rot_kuerzel, st_tab=None):
                                   'kz': Counter(), 'ms': Counter(), 'monate': Counter()})
     for j, mo, kz, ge, ue, fz, di, so in vorgaenge:
         a = jahre[j]
-        if ist_rotlicht(di, so, rot_kuerzel):
+        if ist_rotlicht(di, so, ue, ge, rot_kuerzel):
             a['rot'] += 1
             continue
         if ue < 1:
@@ -354,7 +391,7 @@ def schreiben(erg, alle_ms, alt, alt_ms):
     jetzt = datetime.now(timezone.utc).isoformat(timespec='seconds')
     out = {'stand': jetzt,
            'quelle': 'Stadt Köln, Amt für öffentliche Ordnung – Offene Daten Köln (Datenlizenz Deutschland – Zero 2.0)',
-           'hinweis': 'Nur Fälle der städtischen Verkehrsüberwachung, ohne Polizei. Rotlichtverstöße ausgeschlossen.',
+           'hinweis': 'Nur Fälle der städtischen Verkehrsüberwachung, ohne Polizei. Rotlichtverstöße ausgeschlossen; an Kreuzungsanlagen zählen Zeilen mit Überschreitung und Limit 50/70 als Tempofall.',
            'jahre': dict(sorted(alt.items()))}
     os.makedirs(os.path.dirname(ZIEL), exist_ok=True)
     json.dump(out, open(ZIEL, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
@@ -402,6 +439,7 @@ def main():
         rows = [r for r in rows if r[0] == j]
         if not orte_tab and str(j - 1) in alt:
             print(f'Warnung {j}: Standorttabellen ohne Kürzel', file=sys.stderr)
+        kreuzungen_ergaenzen(orte_tab)
         # Kürzel, die in der neuen Tabelle fehlen: Eintrag aus früheren Jahren übernehmen
         for vj in sorted(alt_ms):
             for x in alt_ms[vj]:
@@ -444,6 +482,7 @@ def import_lokal(verz, deutsch):
             tab.update(t)
             if 'k-loc' in f:
                 rot |= set(t)
+        kreuzungen_ergaenzen(tab)
         frueher = tab
         for j in jahre:
             orte[j] = tab
