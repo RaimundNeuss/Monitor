@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Köln Monitor · Dom (Teaser)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --km-moosgruen: #14322D; --km-hellgruen: #A0C8B4; --km-orange: #FF5A3C; color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; }
+  body { font-family: 'Outfit', Arial, sans-serif; font-weight: 400; }
+  a.kachel {
+    display: flex; flex-direction: column; aspect-ratio: 1 / 1; width: 100%; max-width: 360px;
+    padding: 22px; text-decoration: none; background: var(--km-moosgruen); color: #fff;
+    transition: background .15s, color .15s; outline: none;
+  }
+  a.kachel.fest { background: var(--km-orange); } /* nur am 15.10.2030: Weiß auf Orange */
+  a.kachel:hover, a.kachel:focus-visible { background: var(--km-hellgruen); color: var(--km-moosgruen); }
+  .thema { font-weight: 600; font-size: 1.05rem; }
+  .zahl { font-weight: 600; font-size: clamp(2rem, 11vw, 2.8rem); line-height: 1.05; margin-top: auto; font-variant-numeric: tabular-nums; }
+  .erl { font-size: .9rem; line-height: 1.35; margin-top: 8px; }
+  .pfeil { align-self: flex-end; font-size: 1.5rem; line-height: 1; margin-top: auto; padding-top: 8px; }
+</style>
+</head>
+<body>
+<a class="kachel" id="kachel" href="dom.html" target="_top">
+  <span class="thema">Dom</span>
+  <span class="zahl" id="zahl"></span>
+  <span class="erl" id="erl"></span>
+  <span class="pfeil" aria-hidden="true">→</span>
+</a>
+<script>
+(function () {
+  var ziel = new URLSearchParams(location.search).get('ziel');
+  if (ziel && /^https:\/\//.test(ziel)) document.getElementById('kachel').href = ziel;
+
+  function div(a, b) { return Math.floor(a / b); }
+  function jdnG(y, m, d) { var a = div(14 - m, 12), Y = y + 4800 - a, M = m + 12 * a - 3;
+    return d + div(153 * M + 2, 5) + 365 * Y + div(Y, 4) - div(Y, 100) + div(Y, 400) - 32045; }
+  function monatsTage(y, m) { return [31, (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function abstand(s, t) {
+    var y = t.y - s.y, m = t.m - s.m, d = t.d - s.d;
+    if (d < 0) { m -= 1; var pm = t.m === 1 ? 12 : t.m - 1, py = t.m === 1 ? t.y - 1 : t.y; d += monatsTage(py, pm); }
+    if (m < 0) { y -= 1; m += 12; }
+    return { y: y, m: m, d: d };
+  }
+  function heute() {
+    var q = new URLSearchParams(location.search).get('datum'); // Testdatum, z. B. ?datum=2030-10-16
+    var s = /^\d{4}-\d{2}-\d{2}$/.test(q || '') ? q
+      : new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    var p = s.split('-').map(Number); return { y: p[0], m: p[1], d: p[2] };
+  }
+  function zahl(n) { return n.toLocaleString('de-DE'); }
+  function liste(t) { return t.length < 2 ? t.join('') : t.slice(0, -1).join(', ') + ' und ' + t[t.length - 1]; }
+  function ymdText(a) { var t = [];
+    if (a.y) t.push(zahl(a.y) + (a.y === 1 ? ' Jahr' : ' Jahre'));
+    if (a.m) t.push(a.m + (a.m === 1 ? ' Monat' : ' Monate'));
+    if (a.d) t.push(a.d + (a.d === 1 ? ' Tag' : ' Tage'));
+    return liste(t); }
+
+  var VOLLENDUNG = { y: 1880, m: 10, d: 15 }, JUBILAEUM = { y: 2030, m: 10, d: 15 };
+
+  function zeichnen() {
+    var h = heute(), Jh = jdnG(h.y, h.m, h.d), Jj = jdnG(JUBILAEUM.y, JUBILAEUM.m, JUBILAEUM.d);
+    var z = document.getElementById('zahl'), e = document.getElementById('erl'), n;
+    document.getElementById('kachel').classList.toggle('fest', Jh === Jj);
+    if (Jh < Jj) {
+      n = Jj - Jh;
+      z.textContent = zahl(n) + (n === 1 ? ' Tag' : ' Tage');
+      e.textContent = 'oder ' + ymdText(abstand(h, JUBILAEUM)) + (n === 1 ? ' ist' : ' sind') +
+        ' es noch bis zum 150. Jahrestag der Vollendung der Kathedrale am 15. Oktober 2030.';
+    } else if (Jh === Jj) {
+      z.textContent = 'Heute';
+      e.textContent = 'feiert Köln den 150. Jahrestag der Vollendung seiner Kathedrale.';
+    } else {
+      n = Jh - jdnG(VOLLENDUNG.y, VOLLENDUNG.m, VOLLENDUNG.d);
+      z.textContent = zahl(n) + ' Tage';
+      e.textContent = '(also ' + ymdText(abstand(VOLLENDUNG, h)) +
+        ') sind seit der Vollendung der Kathedrale vergangen, gefeiert am 15. Oktober 1880.';
+    }
+  }
+  zeichnen();
+  var zuletzt = JSON.stringify(heute());
+  setInterval(function () { var j = JSON.stringify(heute()); if (j !== zuletzt) { zuletzt = j; zeichnen(); } }, 60000);
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@iframe-resizer/child@5.5.9" async></script>
+</body>
+</html>

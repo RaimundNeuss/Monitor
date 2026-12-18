@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Köln Monitor · Dom-Jahrestage</title>
+<meta name="claude:search" content="Widget des Köln Monitors mit einer senkrechten Zeitleiste zur Geschichte des Kölner Doms von 1164 bis 1948. Zu jedem Ereignis steht groß, wie viele Tage es her ist, dazu Jahre, Monate und Tage. Eine Anmerkung erklärt die Umrechnung vom julianischen in den gregorianischen Kalender. Moosgrün auf Weiß."><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --km-moosgruen: #14322D;
+    --km-moosgruen-80: #435B57;
+    --km-moosgruen-20: #D0D6D5;
+    --km-hellgruen: #A0C8B4;
+    --km-hellgruen-20: #ECF4F0;
+    --km-orange: #FF5A3C;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body {
+    font-family: 'Outfit', Arial, sans-serif;
+    font-weight: 400;
+    color: var(--km-moosgruen);
+    line-height: 1.45;
+    padding: 20px 16px 24px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-weight: 600; font-size: 1.5rem; margin: 0 0 4px; line-height: 1.2; }
+  .lead { color: var(--km-moosgruen-80); margin: 0 0 24px; }
+  ol.zeitleiste { list-style: none; margin: 0; padding: 0; position: relative; }
+  ol.zeitleiste::before {
+    content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px;
+    width: 2px; background: var(--km-moosgruen-20);
+  }
+  .ereignis { position: relative; padding: 0 0 28px 36px; }
+  .ereignis::before {
+    content: ""; position: absolute; left: 0; top: 6px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--km-moosgruen);
+  }
+  .ereignis.hervor::before { background: var(--km-hellgruen); }
+  .jahr { font-weight: 600; font-size: .95rem; color: var(--km-moosgruen-80); letter-spacing: .02em; }
+  .vor { margin: 2px 0 0; font-size: 1rem; }
+  .tage { display: block; font-weight: 600; font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .ymd { color: var(--km-moosgruen-80); margin: 2px 0 8px; }
+  .text { margin: 0 0 6px; }
+  .datum { font-size: .875rem; color: var(--km-moosgruen-80); margin: 0; }
+  .anmerkung {
+    margin-top: 8px; padding: 16px 18px; background: var(--km-hellgruen-20);
+    border-left: 4px solid var(--km-moosgruen); font-size: .9rem;
+  }
+  .anmerkung h2 { font-size: 1rem; font-weight: 600; margin: 0 0 6px; }
+  .anmerkung p { margin: 0 0 8px; }
+  .anmerkung p:last-child { margin-bottom: 0; }
+  .stand { font-size: .8rem; color: var(--km-moosgruen-80); margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Kölner Dom: Wie lange ist das her?</h1>
+  <p class="lead">Acht Jahrhunderte Domgeschichte, gezählt in Tagen bis heute.</p>
+
+  <ol class="zeitleiste" id="liste"></ol>
+
+  <section class="anmerkung" aria-labelledby="anm-titel">
+    <h2 id="anm-titel">Zur Zählung der Tage</h2>
+    <p>Bis 1583 galt in Köln der julianische Kalender. Die Daten von 1164, 1248 und 1322 sind deshalb nach diesem Kalender überliefert. Für die Zählung haben wir sie in den heute gültigen gregorianischen Kalender umgerechnet: Der 15. August 1248 julianisch entspricht dem 22. August 1248 gregorianisch. Im 12. und 13. Jahrhundert betrug der Unterschied sieben Tage, im 14. Jahrhundert acht. Ohne diese Umrechnung wären die Zahlen um sieben bzw. acht Tage zu hoch.</p>
+    <p>Auch die Angabe in Jahren, Monaten und Tagen beginnt beim umgerechneten Datum. Gefeiert werden die Jahrestage traditionell am überlieferten Datum. Die 700-Jahr-Feier am 15. August 1948 lag deshalb genau genommen sieben Tage vor dem 700. Jahrestag der Grundsteinlegung.</p>
+  </section>
+  <p class="stand" id="stand"></p>
+</div>
+
+<script>
+(function () {
+  // Kalender: 'J' = julianisch überliefert, 'G' = gregorianisch
+  var EREIGNISSE = [
+    { y: 1164, m: 7, d: 23, kal: 'J',
+      text: 'kamen die Reliquien der Heiligen Drei Könige nach Köln. Erzbischof Rainald von Dassel hatte die zuvor kaum bekannten Reliquien nach der Niederlage der Stadt Mailand im Krieg gegen Kaiser Friedrich Barbarossa beschlagnahmt und über die Alpen gebracht. Sie wurden zunächst im Vorgängerbau der heutigen Kathedrale verehrt, dem um 800 entstandenen Alten Dom.' },
+    { y: 1248, m: 8, d: 15, kal: 'J', hervor: true,
+      text: 'legte Erzbischof Konrad von Hochstaden am Fest Mariä Himmelfahrt den Grundstein zur heutigen gotischen Kathedrale.' },
+    { y: 1322, m: 9, d: 27, kal: 'J',
+      text: 'wurde die gotische Chorhalle des Doms geweiht. Der Dreikönigenschrein wurde in die Marienkapelle des Domchors übertragen.' },
+    { y: 1842, m: 9, d: 4, kal: 'G',
+      text: 'legte König Friedrich Wilhelm IV. von Preußen den Grundstein zum Weiterbau des Kölner Doms. Seit dem 16. Jahrhundert hatten die Bauarbeiten geruht.' },
+    { y: 1880, m: 10, d: 15, kal: 'G', hervor: true,
+      text: 'begannen die Feiern zur Vollendung des Kölner Doms. Kaiser Wilhelm I. und Kaiserin Augusta besuchten Köln und eröffneten das Fest. Erzbischof Paulus Melchers war nicht dabei, denn er war vor der Verfolgung im Kulturkampf in die Niederlande geflohen.' },
+    { y: 1906, m: 5, d: 20, kal: 'G',
+      text: 'stürzte der Flügel einer Engelfigur am Hauptportal des Doms in die Tiefe. Seit diesem Ereignis wissen die Kölner: Der Dom wird nie fertig. Der erst vor einem Vierteljahrhundert fertiggestellte Kölner Dom musste restauriert werden. Die Arbeiten begannen im Folgejahr und werden auf unabsehbare Zeit weitergehen.' },
+    { y: 1948, m: 8, d: 15, kal: 'G',
+      text: 'leitete Erzbischof Josef Kardinal Frings die 700-Jahr-Feier des Kölner Doms. Damit wurde zugleich die Wiederherstellung von Chor und Langhaus der im Zweiten Weltkrieg schwer beschädigten Kathedrale gewürdigt. Erst 1956 war auch das Langhaus wieder benutzbar.' }
+  ];
+
+  var MONATE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+
+  function div(a, b) { return Math.floor(a / b); }
+  // Julianische Tageszahl aus gregorianischem bzw. julianischem Datum
+  function jdnG(y, m, d) { var a = div(14 - m, 12), Y = y + 4800 - a, M = m + 12 * a - 3;
+    return d + div(153 * M + 2, 5) + 365 * Y + div(Y, 4) - div(Y, 100) + div(Y, 400) - 32045; }
+  function jdnJ(y, m, d) { var a = div(14 - m, 12), Y = y + 4800 - a, M = m + 12 * a - 3;
+    return d + div(153 * M + 2, 5) + 365 * Y + div(Y, 4) - 32083; }
+  function gregAusJdn(J) { var a = J + 32044, b = div(4 * a + 3, 146097), c = a - div(146097 * b, 4),
+    d = div(4 * c + 3, 1461), e = c - div(1461 * d, 4), m = div(5 * e + 2, 153);
+    return { y: 100 * b + d - 4800 + div(m, 10), m: m + 3 - 12 * div(m, 10), d: e - div(153 * m + 2, 5) + 1 }; }
+  function monatsTage(y, m) { return [31, (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function abstand(s, t) {
+    var y = t.y - s.y, m = t.m - s.m, d = t.d - s.d;
+    if (d < 0) { m -= 1; var pm = t.m === 1 ? 12 : t.m - 1, py = t.m === 1 ? t.y - 1 : t.y; d += monatsTage(py, pm); }
+    if (m < 0) { y -= 1; m += 12; }
+    return { y: y, m: m, d: d };
+  }
+  function heute() {
+    var q = new URLSearchParams(location.search).get('datum'); // Testdatum, z. B. ?datum=2030-10-15
+    var s = /^\d{4}-\d{2}-\d{2}$/.test(q || '') ? q
+      : new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    var p = s.split('-').map(Number); return { y: p[0], m: p[1], d: p[2] };
+  }
+  function zahl(n) { return n.toLocaleString('de-DE'); }
+  function einheit(n, sg, pl) { return zahl(n) + ' ' + (n === 1 ? sg : pl); }
+  function liste(teile) { return teile.length < 2 ? teile.join('') : teile.slice(0, -1).join(', ') + ' und ' + teile[teile.length - 1]; }
+  function datumText(o) { return o.d + '. ' + MONATE[o.m - 1] + ' ' + o.y; }
+
+  function zeichnen() {
+    var h = heute(), Jh = jdnG(h.y, h.m, h.d), html = '';
+    EREIGNISSE.forEach(function (e) {
+      var J = e.kal === 'J' ? jdnJ(e.y, e.m, e.d) : jdnG(e.y, e.m, e.d);
+      var g = gregAusJdn(J), tage = Jh - J, a = abstand(g, h), teile = [];
+      if (a.y) teile.push(einheit(a.y, 'Jahr', 'Jahren'));
+      if (a.m) teile.push(einheit(a.m, 'Monat', 'Monaten'));
+      if (a.d) teile.push(einheit(a.d, 'Tag', 'Tagen'));
+      var datum = 'Tag des Ereignisses: ' + datumText(e) +
+        (e.kal === 'J' ? ' (julianischer Kalender; gregorianisch: ' + datumText(g) + ')' : '');
+      html += '<li class="ereignis' + (e.hervor ? ' hervor' : '') + '">' +
+        '<div class="jahr">' + e.y + '</div>' +
+        '<p class="vor">Vor <span class="tage">' + einheit(tage, 'Tag', 'Tagen') + '</span></p>' +
+        '<p class="ymd">(also ' + liste(teile) + ')</p>' +
+        '<p class="text">' + e.text + '</p>' +
+        '<p class="datum">' + datum + '</p></li>';
+    });
+    document.getElementById('liste').innerHTML = html;
+    document.getElementById('stand').textContent = 'Stand: ' + datumText(h);
+  }
+  zeichnen();
+  var zuletzt = JSON.stringify(heute());
+  setInterval(function () { var j = JSON.stringify(heute()); if (j !== zuletzt) { zuletzt = j; zeichnen(); } }, 60000);
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@iframe-resizer/child@5.5.9" async></script>
+</body>
+</html>
