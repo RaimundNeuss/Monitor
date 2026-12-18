@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--moos:#14322D;--hell:#A0C8B4}
+:root{color-scheme:light;--moos:#14322D;--hell:#A0C8B4;--orange:#FF5A3C}
 *{box-sizing:border-box}
 html,body{margin:0;background:transparent}
 body{font-family:'Outfit',Arial,sans-serif}
@@ -22,10 +22,19 @@ body{font-family:'Outfit',Arial,sans-serif}
 .kachel:focus-visible{outline:3px solid var(--moos);outline-offset:3px}
 .thema{font-weight:600;font-size:clamp(15px,8cqi,30px);line-height:1.15;margin:0}
 .zahl{font-weight:600;font-size:clamp(40px,25cqi,110px);line-height:1;letter-spacing:-.02em;
- margin:auto 0 4cqi;font-variant-numeric:tabular-nums}
+ white-space:nowrap;margin:auto 0 4cqi;font-variant-numeric:tabular-nums}
 .text{font-weight:400;font-size:clamp(13px,6.5cqi,24px);line-height:1.3;margin:0}
 .pfeil{align-self:flex-end;font-size:clamp(16px,8cqi,30px);line-height:1;margin-top:4cqi;transition:transform .2s ease}
 .kachel:hover .pfeil,.kachel:focus-visible .pfeil{transform:translateX(.25em)}
+/* Tendenzpfeil hinter der Zahl (Redaktion, 18.12.2026) */
+.tendenz{display:inline-block;width:.46em;height:.46em;margin-left:.1em;vertical-align:.06em}
+.tendenz svg{display:block;width:100%;height:100%;overflow:visible}
+.tendenz.rauf svg{transform:rotate(-90deg)}
+.tendenz.runter svg{transform:rotate(90deg)}
+/* Alarm: Weiß auf Orange, beim Überfahren Moosgrün auf Orange (Redaktion, 18.12.2026) */
+.kachel.alarm{background:var(--orange);color:#fff}
+.kachel.alarm:hover,.kachel.alarm:focus-visible{background:var(--orange);color:var(--moos)}
+.kachel.alarm:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -40,6 +49,15 @@ body{font-family:'Outfit',Arial,sans-serif}
 </div>
 <script>
 {
+// Tendenz: Pfeil hinter die Zahl setzen; d > 0 rauf, d < 0 runter, 0 geradeaus
+function tendenz(el, d) {
+  const art = d > 0 ? "rauf" : d < 0 ? "runter" : "gleich";
+  const wort = d > 0 ? "steigend" : d < 0 ? "fallend" : "unverändert";
+  const s = document.createElement("span");
+  s.className = "tendenz " + art; s.setAttribute("role", "img"); s.setAttribute("aria-label", wort);
+  s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19M14 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  el.appendChild(s);
+}
 // Parameter: ?ziel=… (Linkziel, z. B. die We.Publish-Seite), ?daten=… (JSON-Pfad)
 const P = new URLSearchParams(location.search);
 const QUELLE = P.get("daten") || "data/arbeitsmarkt.json";
@@ -49,11 +67,23 @@ const MON = ["Januar","Februar","März","April","Mai","Juni","Juli","August","Se
 fetch(QUELLE, {cache: "no-cache"})
   .then(a => { if (!a.ok) throw new Error(a.status); return a.json(); })
   .then(D => {
-    const bm = D.berichtsmonat, q = ((D.regionen.koeln.monate || {})[bm] || {}).quote;
+    const bm = D.berichtsmonat, M = D.regionen.koeln.monate || {}, q = (M[bm] || {}).quote;
     if (q == null) throw new Error("keine Quote");
     const [j, n] = bm.split("-");
-    document.getElementById("zahl").textContent = q.toLocaleString("de-DE", {minimumFractionDigits: 1, maximumFractionDigits: 1}) + "\u202F%";
-    document.getElementById("text").textContent = "Arbeitslosenquote für Köln im " + MON[+n - 1] + " " + j;
+    const vj = (+j - 1) + "-" + n, qv = (M[vj] || {}).quote;
+    const pf = v => v.toLocaleString("de-DE", {minimumFractionDigits: 1, maximumFractionDigits: 1});
+    const z = document.getElementById("zahl");
+    z.textContent = pf(q) + "\u202F%";
+    let text = "Arbeitslosenquote für Köln im " + MON[+n - 1] + " " + j;
+    if (qv != null) {
+      const d = Math.round((q - qv) * 10) / 10;
+      tendenz(z, d);
+      text += d === 0 ? ", genauso hoch wie im Vorjahresmonat"
+        : ", " + pf(Math.abs(d)) + " Prozentpunkte " + (d > 0 ? "mehr" : "weniger") + " als im Vorjahresmonat";
+      // Alarm: Quote gestiegen
+      document.getElementById("kachel").classList.toggle("alarm", d > 0);
+    }
+    document.getElementById("text").textContent = text;
   })
   .catch(() => { document.getElementById("zahl").textContent = "–"; });
 }

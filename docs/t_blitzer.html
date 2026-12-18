@@ -3,51 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Köln Monitor: Blitzer & Co (Teaser)</title>
+<title>Köln Monitor: Blitzer &amp; Co (Teaser)</title>
+<!-- Höhenanpassung im We.Publish-Embed: iframe-resizer (GPL v3), https://iframe-resizer.com -->
 <script async src="https://cdn.jsdelivr.net/npm/@iframe-resizer/child@5.5.9"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--moos:#14322D;--hell:#A0C8B4}
-*{box-sizing:border-box;margin:0}
-html,body{background:transparent}
+:root{color-scheme:light;--moos:#14322D;--hell:#A0C8B4;--orange:#FF5A3C}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent}
 body{font-family:'Outfit',Arial,sans-serif}
-.rahmen{container-type:inline-size;width:100%;max-width:420px}
-a.kachel{display:flex;flex-direction:column;aspect-ratio:1/1;width:100%;padding:8cqi;
- background:var(--moos);color:#fff;text-decoration:none;transition:background .15s,color .15s}
-a.kachel:hover,a.kachel:focus-visible{background:var(--hell);color:var(--moos);outline:none}
-.thema{font-weight:600;font-size:7cqi;line-height:1.2}
-.zahl{font-weight:600;font-size:19cqi;line-height:1;margin-top:auto;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.text{font-size:6cqi;line-height:1.3;margin-top:3cqi}
-.pfeil{align-self:flex-end;font-size:10cqi;line-height:1;margin-top:4cqi}
-@media (prefers-reduced-motion:reduce){a.kachel{transition:none}}
+.rahmen{container-type:inline-size;max-width:480px}
+.kachel{display:flex;flex-direction:column;aspect-ratio:1/1;padding:9cqi 9cqi 8cqi;
+ background:var(--moos);color:#fff;text-decoration:none;border-radius:2px;
+ transition:background-color .2s ease,color .2s ease}
+.kachel:hover,.kachel:focus-visible{background:var(--hell);color:var(--moos)}
+.kachel:focus-visible{outline:3px solid var(--moos);outline-offset:3px}
+.thema{font-weight:600;font-size:clamp(15px,8cqi,30px);line-height:1.15;margin:0}
+.zahl{font-weight:600;font-size:clamp(34px,18.5cqi,82px);line-height:1;letter-spacing:-.02em;
+ white-space:nowrap;margin:auto 0 4cqi;font-variant-numeric:tabular-nums}
+.text{font-weight:400;font-size:clamp(13px,6.5cqi,24px);line-height:1.3;margin:0}
+.pfeil{align-self:flex-end;font-size:clamp(16px,8cqi,30px);line-height:1;margin-top:4cqi;transition:transform .2s ease}
+.kachel:hover .pfeil,.kachel:focus-visible .pfeil{transform:translateX(.25em)}
+/* Tendenzpfeil hinter der Zahl (Redaktion, 18.12.2026) */
+.tendenz{display:inline-block;width:.46em;height:.46em;margin-left:.1em;vertical-align:.06em}
+.tendenz svg{display:block;width:100%;height:100%;overflow:visible}
+.tendenz.rauf svg{transform:rotate(-90deg)}
+.tendenz.runter svg{transform:rotate(90deg)}
+/* Alarm: Weiß auf Orange, beim Überfahren Moosgrün auf Orange (Redaktion, 18.12.2026) */
+.kachel.alarm{background:var(--orange);color:#fff}
+.kachel.alarm:hover,.kachel.alarm:focus-visible{background:var(--orange);color:var(--moos)}
+.kachel.alarm:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="rahmen">
-<a class="kachel" id="k" href="blitzer.html" target="_top">
-  <span class="thema">Blitzer &amp; Co</span>
-  <span class="zahl" id="z">…</span>
-  <span class="text" id="t">Tempoverstöße erfasste die städtische Verkehrsüberwachung</span>
+ <a class="kachel" id="kachel" href="blitzer.html" target="_top">
+  <p class="thema">Blitzer &amp; Co</p>
+  <p class="zahl" id="zahl">…</p>
+  <p class="text" id="text">Tempoverstöße erfasste die städtische Verkehrsüberwachung</p>
   <span class="pfeil" aria-hidden="true">→</span>
-</a>
+ </a>
 </div>
 <script>
-{
+{// Tendenz: Pfeil hinter die Zahl setzen; d > 0 rauf, d < 0 runter, 0 geradeaus
+function tendenz(el, d) {
+  const art = d > 0 ? "rauf" : d < 0 ? "runter" : "gleich";
+  const wort = d > 0 ? "steigend" : d < 0 ? "fallend" : "unverändert";
+  const s = document.createElement("span");
+  s.className = "tendenz " + art; s.setAttribute("role", "img"); s.setAttribute("aria-label", wort);
+  s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19M14 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  el.appendChild(s);
+}
+// Parameter: ?ziel=… (Linkziel, z. B. die We.Publish-Seite), ?daten=… (JSON-Pfad)
 const P = new URLSearchParams(location.search);
-const ziel = P.get("ziel");
-if (ziel && /^https:\/\//.test(ziel)) document.getElementById("k").href = ziel;
-else document.getElementById("k").href = new URL("blitzer.html", location.href).href;
-fetch(P.get("daten") || "data/blitzer.json", {cache: "no-cache"})
+const QUELLE = P.get("daten") || "data/blitzer.json";
+const ZIEL = P.get("ziel");
+const K = document.getElementById("kachel");
+if (ZIEL && /^(https?:\/\/|[\w.-]+\.html)/.test(ZIEL)) K.href = ZIEL;
+else K.href = new URL("blitzer.html", location.href).href;
+const nf = new Intl.NumberFormat("de-DE");
+fetch(QUELLE, {cache: "no-cache"})
   .then(a => { if (!a.ok) throw new Error(a.status); return a.json(); })
   .then(D => {
-    const J = Object.keys(D.jahre).sort().pop();
-    document.getElementById("z").textContent = new Intl.NumberFormat("de-DE").format(D.jahre[J].tempoverstoesse);
-    document.getElementById("t").textContent = `Tempoverstöße erfasste die städtische Verkehrsüberwachung ${J}`;
-    document.getElementById("k").setAttribute("aria-label", `Blitzer & Co: ${document.getElementById("z").textContent} Tempoverstöße ${J}. Zur Grafik`);
+    const J = Object.keys(D.jahre).sort().pop(), n = D.jahre[J].tempoverstoesse;
+    if (n == null) throw new Error("kein Wert");
+    const z = document.getElementById("zahl");
+    z.textContent = nf.format(n);
+    let text = `Tempoverstöße erfasste die städtische Verkehrsüberwachung ${J}`;
+    const nv = (D.jahre[String(+J - 1)] || {}).tempoverstoesse;
+    if (nv != null) {
+      const d = n - nv;
+      tendenz(z, d);
+      text += d === 0 ? ", genauso viele wie im Vorjahr" : `, ${nf.format(Math.abs(d))} ${d > 0 ? "mehr" : "weniger"} als im Vorjahr`;
+      // Alarm: mehr Tempoverstöße
+      K.classList.toggle("alarm", d > 0);
+    }
+    document.getElementById("text").textContent = text;
+    K.setAttribute("aria-label", `Blitzer & Co: ${nf.format(n)} ${text}. Zur Grafik`);
   })
-  .catch(() => { document.getElementById("z").textContent = "–"; });
+  .catch(() => { document.getElementById("zahl").textContent = "–"; });
 }
 </script>
 </body>
