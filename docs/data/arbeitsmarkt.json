@@ -4,7 +4,7 @@
   "quelle": "Statistik der Bundesagentur für Arbeit",
   "quelle_url": "https://statistik.arbeitsagentur.de/",
   "berichtsmonat": "2026-11",
-  "abgerufen": "2026-12-18T13:52:32+00:00",
+  "abgerufen": "2026-12-20T12:04:44+00:00",
   "beispieldaten": false,
   "hinweis": "Zahl der Arbeitslosen von der BA auf Vielfache von zehn gerundet.",
   "regionen": {
@@ -190,6 +190,57 @@
         }
       }
     },
+    "bremen": {
+      "name": "Bremen",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 33410,
+          "quote": 10.7
+        },
+        "2026-10": {
+          "arbeitslose": 33240,
+          "quote": 10.5
+        },
+        "2026-11": {
+          "arbeitslose": 32840,
+          "quote": 10.4
+        }
+      }
+    },
+    "hannover": {
+      "name": "Region Hannover",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 51850,
+          "quote": 7.9
+        },
+        "2026-10": {
+          "arbeitslose": 53020,
+          "quote": 8.0
+        },
+        "2026-11": {
+          "arbeitslose": 52100,
+          "quote": 7.9
+        }
+      }
+    },
+    "nuernberg": {
+      "name": "Nürnberg",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 21910,
+          "quote": 7.1
+        },
+        "2026-10": {
+          "arbeitslose": 22560,
+          "quote": 7.2
+        },
+        "2026-11": {
+          "arbeitslose": 22090,
+          "quote": 7.0
+        }
+      }
+    },
     "bonn": {
       "name": "Bonn",
       "monate": {
@@ -357,6 +408,346 @@
         "2026-11": {
           "arbeitslose": 9630,
           "quote": 6.2
+        }
+      }
+    },
+    "ahrweiler": {
+      "name": "Kreis Ahrweiler",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 2770,
+          "quote": 3.9
+        },
+        "2026-10": {
+          "arbeitslose": 2900,
+          "quote": 4.1
+        },
+        "2026-11": {
+          "arbeitslose": 2860,
+          "quote": 4.1
+        }
+      }
+    },
+    "neuwied": {
+      "name": "Kreis Neuwied",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 5520,
+          "quote": 5.4
+        },
+        "2026-10": {
+          "arbeitslose": 5640,
+          "quote": 5.5
+        },
+        "2026-11": {
+          "arbeitslose": 5550,
+          "quote": 5.4
+        }
+      }
+    },
+    "bielefeld": {
+      "name": "Bielefeld",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 16740,
+          "quote": 8.9
+        },
+        "2026-10": {
+          "arbeitslose": 17170,
+          "quote": 9.1
+        },
+        "2026-11": {
+          "arbeitslose": 16960,
+          "quote": 8.9
+        }
+      }
+    },
+    "bochum": {
+      "name": "Bochum",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 17700,
+          "quote": 8.8
+        },
+        "2026-10": {
+          "arbeitslose": 19100,
+          "quote": 9.5
+        },
+        "2026-11": {
+          "arbeitslose": 19050,
+          "quote": 9.5
+        }
+      }
+    },
+    "bottrop": {
+      "name": "Bottrop",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 5050,
+          "quote": 8.1
+        },
+        "2026-10": {
+          "arbeitslose": 5000,
+          "quote": 8.0
+        },
+        "2026-11": {
+          "arbeitslose": 4960,
+          "quote": 8.0
+        }
+      }
+    },
+    "dortmund": {
+      "name": "Dortmund",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 39130,
+          "quote": 11.8
+        },
+        "2026-10": {
+          "arbeitslose": 40190,
+          "quote": 12.1
+        },
+        "2026-11": {
+          "arbeitslose": 39870,
+          "quote": 12.0
+        }
+      }
+    },
+    "duisburg": {
+      "name": "Duisburg",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 34680,
+          "quote": 13.0
+        },
+        "2026-10": {
+          "arbeitslose": 35610,
+          "quote": 13.3
+        },
+        "2026-11": {
+          "arbeitslose": 35240,
+          "quote": 13.2
+        }
+      }
+    },
+    "essen": {
+      "name": "Essen",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 34950,
+          "quote": 11.3
+        },
+        "2026-10": {
+          "arbeitslose": 35060,
+          "quote": 11.2
+        },
+        "2026-11": {
+          "arbeitslose": 35140,
+          "quote": 11.2
+        }
+      }
+    },
+    "gelsenkirchen": {
+      "name": "Gelsenkirchen",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 20710,
+          "quote": 15.1
+        },
+        "2026-10": {
+          "arbeitslose": 21320,
+          "quote": 15.5
+        },
+        "2026-11": {
+          "arbeitslose": 21100,
+          "quote": 15.3
+        }
+      }
+    },
+    "hagen": {
+      "name": "Hagen",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 12280,
+          "quote": 11.9
+        },
+        "2026-10": {
+          "arbeitslose": 12710,
+          "quote": 12.4
+        },
+        "2026-11": {
+          "arbeitslose": 12630,
+          "quote": 12.3
+        }
+      }
+    },
+    "hamm": {
+      "name": "Hamm",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 8110,
+          "quote": 8.4
+        },
+        "2026-10": {
+          "arbeitslose": 8230,
+          "quote": 8.4
+        },
+        "2026-11": {
+          "arbeitslose": 8200,
+          "quote": 8.4
+        }
+      }
+    },
+    "herne": {
+      "name": "Herne",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 9770,
+          "quote": 11.8
+        },
+        "2026-10": {
+          "arbeitslose": 10630,
+          "quote": 12.7
+        },
+        "2026-11": {
+          "arbeitslose": 10590,
+          "quote": 12.7
+        }
+      }
+    },
+    "krefeld": {
+      "name": "Krefeld",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 13550,
+          "quote": 10.8
+        },
+        "2026-10": {
+          "arbeitslose": 13550,
+          "quote": 10.8
+        },
+        "2026-11": {
+          "arbeitslose": 13550,
+          "quote": 10.8
+        }
+      }
+    },
+    "moenchengladbach": {
+      "name": "Mönchengladbach",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 15000,
+          "quote": 10.4
+        },
+        "2026-10": {
+          "arbeitslose": 15600,
+          "quote": 10.8
+        },
+        "2026-11": {
+          "arbeitslose": 15150,
+          "quote": 10.5
+        }
+      }
+    },
+    "muelheim": {
+      "name": "Mülheim an der Ruhr",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 7030,
+          "quote": 7.9
+        },
+        "2026-10": {
+          "arbeitslose": 7040,
+          "quote": 7.9
+        },
+        "2026-11": {
+          "arbeitslose": 7050,
+          "quote": 7.9
+        }
+      }
+    },
+    "muenster": {
+      "name": "Münster",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 9280,
+          "quote": 5.1
+        },
+        "2026-10": {
+          "arbeitslose": 8960,
+          "quote": 4.8
+        },
+        "2026-11": {
+          "arbeitslose": 8890,
+          "quote": 4.8
+        }
+      }
+    },
+    "oberhausen": {
+      "name": "Oberhausen",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 12710,
+          "quote": 11.3
+        },
+        "2026-10": {
+          "arbeitslose": 12920,
+          "quote": 11.5
+        },
+        "2026-11": {
+          "arbeitslose": 12910,
+          "quote": 11.5
+        }
+      }
+    },
+    "remscheid": {
+      "name": "Remscheid",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 4550,
+          "quote": 7.5
+        },
+        "2026-10": {
+          "arbeitslose": 4950,
+          "quote": 8.2
+        },
+        "2026-11": {
+          "arbeitslose": 4960,
+          "quote": 8.2
+        }
+      }
+    },
+    "solingen": {
+      "name": "Solingen",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 7350,
+          "quote": 8.3
+        },
+        "2026-10": {
+          "arbeitslose": 7720,
+          "quote": 8.8
+        },
+        "2026-11": {
+          "arbeitslose": 7590,
+          "quote": 8.6
+        }
+      }
+    },
+    "wuppertal": {
+      "name": "Wuppertal",
+      "monate": {
+        "2025-11": {
+          "arbeitslose": 20280,
+          "quote": 10.8
+        },
+        "2026-10": {
+          "arbeitslose": 20060,
+          "quote": 10.6
+        },
+        "2026-11": {
+          "arbeitslose": 19710,
+          "quote": 10.4
         }
       }
     },

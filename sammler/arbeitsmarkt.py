@@ -3,7 +3,8 @@
 Köln-Monitor · Datensammler Arbeitsmarkt
 
 Ruft die "Eckwerte Arbeitslosigkeit" der Statistik der Bundesagentur für Arbeit
-für Köln, NRW, Deutschland, sieben weitere Großstädte, die Nachbarkreise und alle Länder ab, prüft die Werte und schreibt sie in
+für Köln, NRW, Deutschland, 13 weitere Großstädte, die Nachbarkreise (auch
+Ahrweiler und Neuwied in Rheinland-Pfalz), alle kreisfreien Städte in NRW und alle Länder ab, prüft die Werte und schreibt sie in
 docs/data/arbeitsmarkt.json. Bereits gespeicherte Monate bleiben erhalten,
 so wächst das Archiv mit jedem Lauf.
 
@@ -57,6 +58,9 @@ REGIONEN = [
     ("leipzig", "Leipzig", KR, "Kreis", ["Leipzig, Stadt", "Leipzig, kreisfreie Stadt"], False),
     ("muenchen", "München", KR, "Kreis", ["München, Landeshauptstadt", "München, Stadt", "München, kreisfreie Stadt"], False),
     ("stuttgart", "Stuttgart", KR, "Kreis", ["Stuttgart, Landeshauptstadt", "Stuttgart, Stadt", "Stuttgart, kreisfreie Stadt"], False),
+    ("bremen", "Bremen", KR, "Kreis", ["Bremen, Stadt"], False),  # Stadt ohne Bremerhaven; das Land steht unter land_hb
+    ("hannover", "Region Hannover", KR, "Kreis", ["Region Hannover"], False),  # die Stadt allein weist die BA nicht aus
+    ("nuernberg", "Nürnberg", KR, "Kreis", ["Nürnberg, Stadt"], False),
     # Nachbarn
     ("bonn", "Bonn", KR, "Kreis", ["Bonn, Stadt", "Bonn, Bundesstadt"], False),
     ("leverkusen", "Leverkusen", KR, "Kreis", ["Leverkusen, Stadt"], False),
@@ -68,6 +72,27 @@ REGIONEN = [
     ("rhein_kreis_neuss", "Rhein-Kreis Neuss", KR, "Kreis", ["Rhein-Kreis Neuss"], False),
     ("rhein_sieg", "Rhein-Sieg-Kreis", KR, "Kreis", ["Rhein-Sieg-Kreis"], False),
     ("rhein_berg", "Rheinisch-Bergischer Kreis", KR, "Kreis", ["Rheinisch-Bergischer Kreis"], False),
+    ("ahrweiler", "Kreis Ahrweiler", KR, "Kreis", ["Ahrweiler", "Ahrweiler, Landkreis", "Landkreis Ahrweiler"], False),
+    ("neuwied", "Kreis Neuwied", KR, "Kreis", ["Neuwied", "Neuwied, Landkreis", "Landkreis Neuwied"], False),
+    # Kreisfreie Städte in NRW (Bonn, Düsseldorf, Köln, Leverkusen stehen schon oben)
+    ("bielefeld", "Bielefeld", KR, "Kreis", ["Bielefeld, Stadt"], False),
+    ("bochum", "Bochum", KR, "Kreis", ["Bochum, Stadt"], False),
+    ("bottrop", "Bottrop", KR, "Kreis", ["Bottrop, Stadt"], False),
+    ("dortmund", "Dortmund", KR, "Kreis", ["Dortmund, Stadt"], False),
+    ("duisburg", "Duisburg", KR, "Kreis", ["Duisburg, Stadt"], False),
+    ("essen", "Essen", KR, "Kreis", ["Essen, Stadt"], False),
+    ("gelsenkirchen", "Gelsenkirchen", KR, "Kreis", ["Gelsenkirchen, Stadt"], False),
+    ("hagen", "Hagen", KR, "Kreis", ["Hagen, Stadt der FernUniversität", "Hagen, Stadt"], False),
+    ("hamm", "Hamm", KR, "Kreis", ["Hamm, Stadt"], False),
+    ("herne", "Herne", KR, "Kreis", ["Herne, Stadt"], False),
+    ("krefeld", "Krefeld", KR, "Kreis", ["Krefeld, Stadt"], False),
+    ("moenchengladbach", "Mönchengladbach", KR, "Kreis", ["Mönchengladbach, Stadt"], False),
+    ("muelheim", "Mülheim an der Ruhr", KR, "Kreis", ["Mülheim an der Ruhr, Stadt"], False),
+    ("muenster", "Münster", KR, "Kreis", ["Münster, Stadt"], False),
+    ("oberhausen", "Oberhausen", KR, "Kreis", ["Oberhausen, Stadt"], False),
+    ("remscheid", "Remscheid", KR, "Kreis", ["Remscheid, Stadt"], False),
+    ("solingen", "Solingen", KR, "Kreis", ["Solingen, Klingenstadt", "Solingen, Stadt"], False),
+    ("wuppertal", "Wuppertal", KR, "Kreis", ["Wuppertal, Stadt"], False),
     # Bundesländer (Berlin, Hamburg und NRW stehen schon oben)
     ("land_bw", "Baden-Württemberg", BL, "Bundesland", ["Baden-Württemberg"], False),
     ("land_by", "Bayern", BL, "Bundesland", ["Bayern"], False),
@@ -221,9 +246,9 @@ def auswerten(schluessel: str, text: str) -> dict[str, dict[str, float]]:
 # ---------------------------------------------------------------- Prüfung
 
 def region_aus_text(text: str) -> str:
-    """Den Eintrag 'Region:; …' aus dem Kopf der CSV lesen."""
+    """Den Eintrag 'Kreis:; …' bzw. 'Bundesland:; …' oder 'Region:; …' aus dem Kopf der CSV lesen."""
     for zeile in zeilen(text)[:10]:
-        if zeile and zeile[0].lower().startswith("region"):
+        if zeile and zeile[0].lower().rstrip(":").strip() in ("region", "kreis", "bundesland", "land"):
             return " ".join(z for z in zeile[1:] if z).strip()
     return ""
 
@@ -268,7 +293,7 @@ def region_holen(schluessel, tabelle, filtername, namen) -> tuple[dict, str]:
             continue
         region = region_aus_text(text)
         kern = (name or "Deutschland").split(",")[0].strip()
-        for vorsatz in ("Kreis ", "Städteregion "):
+        for vorsatz in ("Landkreis ", "Kreis ", "Städteregion "):
             if kern.startswith(vorsatz):
                 kern = kern[len(vorsatz):]
         kern = kern.lower()
